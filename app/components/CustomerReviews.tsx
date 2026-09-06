@@ -205,6 +205,7 @@ export function CustomerReviews() {
                   alt={featuredProduct.productImage.alt}
                   fill
                   sizes="(min-width: 1024px) 300px, 80vw"
+                  unoptimized
                   className="object-contain"
                 />
               ) : (
