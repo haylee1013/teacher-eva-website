@@ -54,6 +54,13 @@ Database environment variable:
 DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
 ```
 
+Admin login environment variables:
+
+```env
+ADMIN_PASSWORD="choose-a-strong-admin-password"
+ADMIN_SESSION_SECRET="choose-a-long-random-secret"
+```
+
 Cloudinary environment variables:
 
 ```env

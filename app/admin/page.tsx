@@ -209,6 +209,11 @@ export default function AdminPage() {
     if (section !== "products") setEditingProduct(null);
   }
 
+  async function logoutAdmin() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.href = "/admin/login";
+  }
+
   function addCategory(value: string) {
     const nextCategory = value.trim();
     if (!nextCategory) return;
@@ -313,7 +318,7 @@ export default function AdminPage() {
           <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.15em] text-[#a0aaa2]">Workspace</p>
           {navItems.map((item) => <button key={item.id} onClick={() => selectSection(item.id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold transition-colors ${activeSection === item.id ? "bg-[#e9f1e5] text-[#416148]" : "text-[#718078] hover:bg-[#f4f6f2] hover:text-[#26352f]"}`}><Icon name={item.icon} size={17} />{item.label}{item.id === "reviews" && reviews.some((review) => review.status === "Pending") && <span className="ml-auto h-2 w-2 rounded-full bg-[#ec8069]" />}</button>)}
         </nav>
-        <div className="absolute bottom-6 left-5 right-5 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link></div>
+        <div className="absolute bottom-6 left-5 right-5 space-y-3 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link><button type="button" onClick={logoutAdmin} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-[#b66a59] hover:bg-[#f9e8df]">Log out <Icon name="arrow" size={16} /></button></div>
       </aside>
 
       <div className="lg:pl-64">
