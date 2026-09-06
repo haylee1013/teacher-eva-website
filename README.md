@@ -1,4 +1,4 @@
-Teacher Eva store built with Next.js App Router, Prisma, and SQLite for local development.
+Teacher Eva store built with Next.js App Router, Prisma, Postgres, and Cloudinary uploads.
 
 ## Getting Started
 
@@ -17,13 +17,6 @@ npm run prisma:migrate
 npm run prisma:seed
 ```
 
-If Prisma migrate fails on a local Windows engine issue, the checked-in migration can be applied directly:
-
-```powershell
-sqlite3 prisma\dev.db ".read prisma/migrations/20260829150000_init/migration.sql"
-npx tsx prisma/seed.ts
-```
-
 Run the development server:
 
 ```powershell
@@ -34,7 +27,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Backend
 
-Products and homepage reviews are stored in SQLite through Prisma. When Cloudinary environment variables are available, admin image/video uploads are sent directly to Cloudinary and the Cloudinary URL is stored in the database. Without Cloudinary keys, uploads fall back to local development storage under `public/uploads`.
+Products and homepage reviews are stored in Postgres through Prisma. When Cloudinary environment variables are available, admin image/video uploads are sent directly to Cloudinary and the Cloudinary URL is stored in the database. Without Cloudinary keys, uploads fall back to local development storage under `public/uploads`.
 
 Available APIs:
 
@@ -54,7 +47,13 @@ The admin page reads and writes product/review content through these APIs. Produ
 
 ## Production Notes
 
-SQLite and local uploads are simple for development or a small single-server deployment. For hosted production on Vercel, use Cloudinary for media uploads and move `DATABASE_URL` to a managed database before the final client launch.
+For hosted production on Vercel, `DATABASE_URL` must point to the Neon/Postgres database. The production build runs Prisma migrations and seeds the starter content automatically.
+
+Database environment variable:
+
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require"
+```
 
 Cloudinary environment variables:
 
