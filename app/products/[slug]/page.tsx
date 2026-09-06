@@ -7,8 +7,7 @@ import { Footer } from "../../components/Footer";
 import { Navbar } from "../../components/Navbar";
 import {
   formatProductPrice,
-  getProductBySlug,
-  products,
+  type Product,
 } from "../../data/products";
 import {
   applyAdminProduct,
@@ -21,7 +20,7 @@ import { ProductReviews } from "./ProductReviews";
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [product, setProduct] = useState(() => getProductBySlug(slug));
+  const [product, setProduct] = useState<Product | undefined>();
 
   useEffect(() => {
     queueMicrotask(async () => {
@@ -31,16 +30,35 @@ export default function ProductDetailPage() {
         const savedProducts = await response.json() as AdminStoredProduct[];
         const savedProduct = savedProducts.find((item) => (item.slug || slugifyProductName(item.name || item.id)) === slug);
         if (savedProduct) {
-          setProduct(applyAdminProduct(products.find((item) => item.id === savedProduct.id), savedProduct));
+          setProduct(applyAdminProduct(undefined, savedProduct));
         }
       } catch {
-        // Keep the static product when database data is unavailable.
+        // Keep product detail empty when database data is unavailable.
       }
     });
   }, [slug]);
 
   if (!product) {
-    return null;
+    return (
+      <main className="min-h-screen overflow-x-hidden bg-[#FFF7D6] text-[#5A2E0E]">
+        <Navbar />
+        <section className="px-5 py-20 text-center sm:px-8 lg:px-10">
+          <div className="mx-auto max-w-xl rounded-[1.5rem] bg-[#FFF9E8] p-8 shadow-[0_18px_45px_rgba(90,46,14,0.1)] ring-1 ring-[#F2BC22]/35">
+            <h1 className="text-3xl font-black">Product not found</h1>
+            <p className="mt-3 text-base font-semibold text-[#5A2E0E]/72">
+              This product is not available yet.
+            </p>
+            <Link
+              href="/products"
+              className="mt-6 inline-flex min-h-12 items-center justify-center rounded-full bg-[#F2BC22] px-6 py-3 text-base font-black text-[#5A2E0E]"
+            >
+              Back to Products
+            </Link>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
   }
 
   const isInStock = product.stockStatus === "in-stock";

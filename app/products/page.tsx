@@ -1,6 +1,5 @@
 import { Footer } from "../components/Footer";
 import { Navbar } from "../components/Navbar";
-import { products } from "../data/products";
 import { ProductCatalogue } from "./ProductCatalogue";
 
 export default function ProductsPage() {
@@ -18,7 +17,7 @@ export default function ProductsPage() {
             </p>
           </div>
 
-          <ProductCatalogue products={products} />
+          <ProductCatalogue />
         </div>
       </section>
       <Footer />

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { formatLowestProductPrice, products } from "../data/products";
+import { formatLowestProductPrice, type Product } from "../data/products";
 import { applyAdminProduct, type AdminStoredProduct } from "../data/adminProducts";
 
 export function FeaturedProducts() {
-  const [featuredProducts, setFeaturedProducts] = useState(() => products.slice(0, 3));
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     queueMicrotask(async () => {
@@ -17,7 +17,7 @@ export function FeaturedProducts() {
         const savedProducts = await response.json() as AdminStoredProduct[];
         if (savedProducts.length > 0) {
           const uniqueSaved = Array.from(new Map(savedProducts.map((s) => [s.id, s])).values());
-          const storefrontProducts = uniqueSaved.map((saved) => applyAdminProduct(products.find((product) => product.id === saved.id), saved));
+          const storefrontProducts = uniqueSaved.map((saved) => applyAdminProduct(undefined, saved));
           const selectedProducts = storefrontProducts
             .filter((product) => typeof product.featuredPosition === "number")
             .sort((firstProduct, secondProduct) => (firstProduct.featuredPosition ?? 0) - (secondProduct.featuredPosition ?? 0));
@@ -25,10 +25,13 @@ export function FeaturedProducts() {
           setFeaturedProducts((selectedProducts.length > 0 ? selectedProducts : storefrontProducts).slice(0, 3));
         }
       } catch {
-        // Keep the catalogue defaults when database data is unavailable.
+        // Keep this section empty when database data is unavailable.
       }
     });
   }, []);
+
+  if (featuredProducts.length === 0) return null;
+
   return (
     <section
       id="products"

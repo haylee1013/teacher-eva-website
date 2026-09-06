@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { products as storeProducts } from "../data/products";
 import { defaultHomepageReview, type HomepageReviewConfig } from "../data/homepageReview";
 import { type AdminProductOption } from "../data/adminProducts";
 
@@ -64,43 +63,9 @@ type CloudinarySignature = {
   uploadUrl?: string;
 };
 
-const initialProducts: AdminProduct[] = storeProducts.slice(0, 2).map((product) => ({
-  id: product.id,
-  code: product.code,
-  name: product.name,
-  category: product.category,
-  price: product.price,
-  stockStatus: product.stockStatus,
-  suitableAge: product.suitableAge ?? "Suitable for children aged 3-6",
-  language: product.language ?? "English",
-  shortDescription: product.shortDescription,
-  featuredPosition: product.featuredPosition,
-  description: product.description?.join("\n\n") ?? "",
-  options: product.variants?.map((variant) => ({ ...variant, description: variant.description ?? "" })) ?? [],
-  includedItems: product.included?.flatMap((group) => group.items) ?? ["Learning materials"],
-  included: product.included?.flatMap((group) => group.items).join("\n") ?? "Learning materials",
-  media: product.media?.filter((item) => item.type === "image" && item.src).map((item) => item.src as string) ?? [],
-  thumbnail: product.image ?? product.media?.find((item) => item.type === "image" && item.src)?.src ?? "",
-  video: product.media?.find((item) => item.type === "video")?.src ?? "",
-}));
-
-const initialReviews: Review[] = storeProducts.flatMap((product) =>
-  (product.reviews ?? []).map((review, index) => ({
-    id: `${product.id}-${index}`,
-    name: review.name,
-    product: product.name,
-    option: review.option ?? "Standard",
-    rating: review.rating,
-    text: review.quote,
-    date: review.createdAt,
-    status: index === 0 ? "Pending" : "Approved",
-  })),
-).slice(0, 2) as Review[];
-
-const initialOrders: Order[] = [
-  { id: "#ENQ-1048", customer: "Aina Rahman", phone: "012-345 6789", address: "Shah Alam, Selangor", payment: "Online transfer", items: "Chinese Literacy Sticker Cards x 1", total: 58, status: "New" },
-  { id: "#ENQ-1047", customer: "Mei Ling Tan", phone: "016-882 1040", address: "Petaling Jaya, Selangor", payment: "Cash on delivery", items: "Counting Fun Cards x 2", total: 64, status: "Confirmed" },
-];
+const initialProducts: AdminProduct[] = [];
+const initialReviews: Review[] = [];
+const initialOrders: Order[] = [];
 
 const navItems: { id: Section; label: string; icon: string }[] = [
   { id: "dashboard", label: "Dashboard", icon: "grid" },

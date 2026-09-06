@@ -14,7 +14,6 @@ Install dependencies and prepare the database:
 npm install
 npm run prisma:generate
 npm run prisma:migrate
-npm run prisma:seed
 ```
 
 Run the development server:
@@ -47,7 +46,7 @@ The admin page reads and writes product/review content through these APIs. Produ
 
 ## Production Notes
 
-For hosted production on Vercel, `DATABASE_URL` must point to the Neon/Postgres database. The production build runs Prisma migrations and seeds the starter content automatically.
+For hosted production on Vercel, `DATABASE_URL` must point to the Neon/Postgres database. The production build runs Prisma migrations automatically. Products and homepage reviews should be managed from the admin page.
 
 Database environment variable:
 

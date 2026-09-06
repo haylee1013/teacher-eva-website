@@ -6,16 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import { formatLowestProductPrice, type Product } from "../data/products";
 import { applyAdminProduct, type AdminStoredProduct } from "../data/adminProducts";
 
-type ProductCatalogueProps = {
-  products: Product[];
-};
-
-export function ProductCatalogue({ products }: ProductCatalogueProps) {
+export function ProductCatalogue() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [categorySearch, setCategorySearch] = useState("");
   const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [visibleProducts, setVisibleProducts] = useState(() => products.slice(0, 2));
+  const [visibleProducts, setVisibleProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     queueMicrotask(async () => {
@@ -25,13 +21,13 @@ export function ProductCatalogue({ products }: ProductCatalogueProps) {
         const savedProducts = await response.json() as AdminStoredProduct[];
         if (savedProducts.length > 0) {
           const uniqueSaved = Array.from(new Map(savedProducts.map((s) => [s.id, s])).values());
-          setVisibleProducts(uniqueSaved.map((saved) => applyAdminProduct(products.find((product) => product.id === saved.id), saved)));
+          setVisibleProducts(uniqueSaved.map((saved) => applyAdminProduct(undefined, saved)));
         }
       } catch {
-        // Keep catalogue defaults when database data is unavailable.
+        // Keep catalogue empty when database data is unavailable.
       }
     });
-  }, [products]);
+  }, []);
 
   const categories = useMemo(
     () => [

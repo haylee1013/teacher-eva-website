@@ -192,7 +192,7 @@ export function dbReviewsToConfig(rows: HomepageReviewRow[]): HomepageReviewConf
     })),
     imageSrc: first?.image ?? "",
     videoSrc: first?.video ?? "",
-    productName: first?.productName ?? "Chinese Preschool Literacy Sticker Cards",
+    productName: first?.productName ?? "",
     productHref: first?.ctaLink ?? "/products/chinese-literacy-sticker-cards",
   };
 }

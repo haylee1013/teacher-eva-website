@@ -8,26 +8,17 @@ import {
 } from "../data/homepageReview";
 
 type FeaturedProduct = {
-  name: string;
-  href: string;
   productImage: {
-    src?: string;
     alt: string;
-    label: string;
   };
   productVideo: {
-    src?: string;
-    poster?: string;
     label: string;
   };
 };
 
 const featuredProduct: FeaturedProduct = {
-  name: "Chinese Preschool Literacy Sticker Cards",
-  href: "/products/chinese-literacy-sticker-cards",
   productImage: {
     alt: "Teacher Eva learning materials arranged for a child-friendly lesson",
-    label: "",
   },
   productVideo: {
     label: "",
@@ -53,7 +44,7 @@ export function CustomerReviews() {
         const response = await fetch("/api/homepage-reviews");
         if (response.ok) setConfig(await response.json() as HomepageReviewConfig);
       } catch {
-        // Keep the default homepage content when database data is unavailable.
+        // Keep this section empty when database data is unavailable.
       }
     });
   }, []);
