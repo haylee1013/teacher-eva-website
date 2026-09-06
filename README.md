@@ -34,7 +34,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Backend
 
-Products and homepage reviews are stored in SQLite through Prisma. Uploaded PNG, JPG, WEBP, MP4, WEBM, and MOV files are saved under `public/uploads`, and the public `/uploads/...` URL is stored in the database.
+Products and homepage reviews are stored in SQLite through Prisma. When Cloudinary environment variables are available, admin image/video uploads are sent directly to Cloudinary and the Cloudinary URL is stored in the database. Without Cloudinary keys, uploads fall back to local development storage under `public/uploads`.
 
 Available APIs:
 
@@ -47,10 +47,20 @@ Available APIs:
 - `POST /api/homepage-reviews`
 - `PUT /api/homepage-reviews/[id]`
 - `DELETE /api/homepage-reviews/[id]`
+- `POST /api/cloudinary-signature`
 - `POST /api/upload`
 
 The admin page reads and writes product/review content through these APIs. Product and homepage public views fetch from the API instead of product/review `localStorage`.
 
 ## Production Notes
 
-SQLite and local uploads are simple for development or a small single-server deployment. For hosted production, move `DATABASE_URL` to a managed database and replace `POST /api/upload` with Cloudinary or another durable media store.
+SQLite and local uploads are simple for development or a small single-server deployment. For hosted production on Vercel, use Cloudinary for media uploads and move `DATABASE_URL` to a managed database before the final client launch.
+
+Cloudinary environment variables:
+
+```env
+CLOUDINARY_CLOUD_NAME=""
+CLOUDINARY_API_KEY=""
+CLOUDINARY_API_SECRET=""
+CLOUDINARY_UPLOAD_FOLDER="teacher-eva"
+```

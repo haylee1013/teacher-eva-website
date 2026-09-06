@@ -54,6 +54,16 @@ type Order = {
   status: "New" | "Confirmed" | "Completed";
 };
 
+type CloudinarySignature = {
+  enabled: boolean;
+  apiKey?: string;
+  folder?: string;
+  missing?: string[];
+  signature?: string;
+  timestamp?: string;
+  uploadUrl?: string;
+};
+
 const initialProducts: AdminProduct[] = storeProducts.slice(0, 2).map((product) => ({
   id: product.id,
   code: product.code,
@@ -101,6 +111,64 @@ const navItems: { id: Section; label: string; icon: string }[] = [
   { id: "orders", label: "Orders", icon: "receipt" },
   { id: "settings", label: "Settings", icon: "settings" },
 ];
+
+function makeCloudinaryDeliveryUrl(url: string, resourceType?: string) {
+  if (resourceType === "image" && url.includes("/image/upload/")) {
+    return url.replace("/image/upload/", "/image/upload/f_auto,q_auto/");
+  }
+
+  return url;
+}
+
+async function uploadMediaFile(file: File, kind: "image" | "video") {
+  const isLocalAdmin =
+    window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1";
+  const signatureResponse = await fetch("/api/cloudinary-signature", {
+    method: "POST",
+  });
+
+  if (!signatureResponse.ok) {
+    throw new Error("Could not check Cloudinary settings. Please redeploy and try again.");
+  }
+
+  const signature = await signatureResponse.json().catch(() => ({ enabled: false })) as CloudinarySignature;
+
+  if (signature.enabled && signature.uploadUrl && signature.apiKey && signature.signature && signature.timestamp) {
+    const cloudinaryBody = new FormData();
+    cloudinaryBody.append("file", file);
+    cloudinaryBody.append("api_key", signature.apiKey);
+    cloudinaryBody.append("timestamp", signature.timestamp);
+    cloudinaryBody.append("signature", signature.signature);
+    if (signature.folder) cloudinaryBody.append("folder", signature.folder);
+
+    const uploadResponse = await fetch(signature.uploadUrl, {
+      method: "POST",
+      body: cloudinaryBody,
+    });
+    const uploadResult = await uploadResponse.json().catch(() => ({ error: { message: "Upload failed." } }));
+
+    if (!uploadResponse.ok) {
+      const message = typeof uploadResult.error?.message === "string" ? uploadResult.error.message : "Upload failed.";
+      throw new Error(message);
+    }
+
+    return makeCloudinaryDeliveryUrl(String(uploadResult.secure_url), String(uploadResult.resource_type));
+  }
+
+  if (!isLocalAdmin) {
+    const missingKeys = signature.missing?.length ? ` Missing: ${signature.missing.join(", ")}.` : "";
+    throw new Error(`Cloudinary is not configured on Vercel.${missingKeys} Add the Cloudinary environment variables, then redeploy.`);
+  }
+
+  const localBody = new FormData();
+  localBody.append("file", file);
+  localBody.append("kind", kind);
+  const response = await fetch("/api/upload", { method: "POST", body: localBody });
+  const result = await response.json().catch(() => ({ error: "Upload failed." }));
+  if (!response.ok) throw new Error(result.error ?? "Upload failed.");
+  return String(result.url);
+}
 
 function Icon({ name, size = 18 }: { name: string; size?: number }) {
   const paths: Record<string, React.ReactNode> = {
@@ -320,9 +388,8 @@ function ProductForm({ product, categories, onAddCategory, onRemoveCategory, onC
   const categoryOptions = Array.from(new Set([...categories, form.category].filter(Boolean)));
   const update = (field: keyof AdminProduct, value: string | number) => setForm((current) => ({ ...current, [field]: value }));
 
-  async function uploadFile(file: File, kind: "image" | "video") { const body = new FormData(); body.append("file", file); body.append("kind", kind); const response = await fetch("/api/upload", { method: "POST", body }); const result = await response.json().catch(() => ({ error: "Upload failed." })); if (!response.ok) throw new Error(result.error ?? "Upload failed."); return String(result.url); }
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) { void Promise.all(Array.from(event.target.files ?? []).map((file) => uploadFile(file, "image"))).then((selected) => { setFiles((current) => [...current, ...selected]); if (!thumbnail && selected[0]) setThumbnail(selected[0]); }).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }
-  function handleVideo(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (file) void uploadFile(file, "video").then(setVideo).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }
+  function handleFiles(event: ChangeEvent<HTMLInputElement>) { void Promise.all(Array.from(event.target.files ?? []).map((file) => uploadMediaFile(file, "image"))).then((selected) => { setFiles((current) => [...current, ...selected]); if (!thumbnail && selected[0]) setThumbnail(selected[0]); }).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }
+  function handleVideo(event: ChangeEvent<HTMLInputElement>) { const file = event.target.files?.[0]; if (file) void uploadMediaFile(file, "video").then(setVideo).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }
   function addNewCategory() { const nextCategory = newCategory.trim(); if (!nextCategory) return; onAddCategory(nextCategory); update("category", nextCategory); setNewCategory(""); }
   function removeSelectedCategory() { const remainingCategories = categoryOptions.filter((item) => item !== form.category); if (remainingCategories.length === 0) return; onRemoveCategory(form.category); update("category", remainingCategories[0]); }
   function submit(event: FormEvent) { event.preventDefault(); const formElement = event.currentTarget as HTMLFormElement; const options = Array.from(formElement.querySelectorAll<HTMLElement>("[data-product-option]")) .map((row) => ({ id: row.querySelector<HTMLInputElement>("[data-option-id]")?.value || `option-${Date.now()}`, name: row.querySelector<HTMLInputElement>("[data-option-name]")?.value.trim() ?? "", price: Number(row.querySelector<HTMLInputElement>("[data-option-price]")?.value ?? 0), description: row.querySelector<HTMLInputElement>("[data-option-description]")?.value.trim() ?? "" })).filter((option) => option.name); void onSave({ ...form, options, includedItems: form.included.split("\n").map((item) => item.trim()).filter(Boolean), media: files, thumbnail, video }); }
@@ -359,7 +426,7 @@ function ProductForm({ product, categories, onAddCategory, onRemoveCategory, onC
           <TextArea label="Full product description" value={form.description} onChange={(value) => update("description", value)} />
         </section>
         <section className="rounded-xl border border-[#e1e8df] bg-white p-5 sm:p-7"><h3 className="font-black">Stock and options</h3><div className="mt-5"><p className="mb-2 text-sm font-black">Stock status</p><div className="flex gap-5"><label className="flex items-center gap-2 text-sm font-bold"><input type="radio" checked={form.stockStatus === "in-stock"} onChange={() => setForm((current) => ({ ...current, stockStatus: "in-stock" }))} /> In Stock</label><label className="flex items-center gap-2 text-sm font-bold"><input type="radio" checked={form.stockStatus === "sold-out"} onChange={() => setForm((current) => ({ ...current, stockStatus: "sold-out" }))} /> Sold Out</label></div></div><OptionTextArea options={form.options} /><TextArea label="What is included" value={form.included} onChange={(value) => update("included", value)} /></section>
-        <section className="rounded-xl border border-[#e1e8df] bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-3"><div><h3 className="font-black">Product media</h3><p className="mt-1 text-xs font-bold text-[#829087]">Main image, gallery images and video previews</p></div><button type="button" onClick={onMedia} className="text-xs font-black text-[#416148] hover:underline">Manage all media</button></div><label className="mt-5 flex cursor-pointer items-center gap-2 text-sm font-black text-[#416148]"><Icon name="upload" size={16} /> {thumbnail ? "Replace thumbnail" : "Upload thumbnail"}<input type="file" accept="image/*,.heic,.heif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadFile(file, "image").then(setThumbnail).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }} className="sr-only" /></label>{thumbnail && <div className="relative mt-3 h-32 max-w-xs overflow-hidden rounded-lg border border-[#dfe6dd] bg-[#f5c84c]"><Image src={thumbnail} alt="Thumbnail preview" fill unoptimized className="object-contain" /><button type="button" onClick={() => setThumbnail("")} className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs text-[#b66a59] shadow">Remove</button></div>}<div className="mt-5 grid gap-3 sm:grid-cols-3"><label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#bfcdbd] bg-[#fafcf9] text-center text-xs font-black text-[#718078] hover:bg-[#f2f7ef]"><Icon name="upload" /><span>Upload images</span><input type="file" accept="image/*,.heic,.heif" multiple onChange={handleFiles} className="sr-only" /></label>{files.map((file, index) => <div key={`${file}-${index}`} className="relative flex min-h-28 items-center justify-center overflow-hidden rounded-lg bg-[#f5c84c] text-sm font-black">{file.startsWith("data:") || file.startsWith("blob:") ? <Image src={file} alt="Preview" fill unoptimized className="object-cover" /> : file}<button type="button" onClick={() => setThumbnail(file)} className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-1 text-xs text-[#416148] shadow">Use as thumbnail</button><button type="button" onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs text-[#b66a59] shadow">Remove</button></div>)}</div><label className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-black text-[#416148]"><Icon name="upload" size={16} /> {video ? "Replace product video" : "Upload product video"}<input type="file" onChange={handleVideo} className="sr-only" /></label>{video && <div className="mt-4 max-w-xs overflow-hidden rounded-lg border border-[#dfe6dd]"><video src={video} controls className="h-48 w-full object-cover" /></div>}</section>
+        <section className="rounded-xl border border-[#e1e8df] bg-white p-5 sm:p-7"><div className="flex items-center justify-between gap-3"><div><h3 className="font-black">Product media</h3><p className="mt-1 text-xs font-bold text-[#829087]">Main image, gallery images and video previews</p></div><button type="button" onClick={onMedia} className="text-xs font-black text-[#416148] hover:underline">Manage all media</button></div><label className="mt-5 flex cursor-pointer items-center gap-2 text-sm font-black text-[#416148]"><Icon name="upload" size={16} /> {thumbnail ? "Replace thumbnail" : "Upload thumbnail"}<input type="file" accept="image/*,.heic,.heif" onChange={(event) => { const file = event.target.files?.[0]; if (file) void uploadMediaFile(file, "image").then(setThumbnail).catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed.")); }} className="sr-only" /></label>{thumbnail && <div className="relative mt-3 h-32 max-w-xs overflow-hidden rounded-lg border border-[#dfe6dd] bg-[#f5c84c]"><Image src={thumbnail} alt="Thumbnail preview" fill unoptimized className="object-contain" /><button type="button" onClick={() => setThumbnail("")} className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs text-[#b66a59] shadow">Remove</button></div>}<div className="mt-5 grid gap-3 sm:grid-cols-3"><label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#bfcdbd] bg-[#fafcf9] text-center text-xs font-black text-[#718078] hover:bg-[#f2f7ef]"><Icon name="upload" /><span>Upload images</span><input type="file" accept="image/*,.heic,.heif" multiple onChange={handleFiles} className="sr-only" /></label>{files.map((file, index) => <div key={`${file}-${index}`} className="relative flex min-h-28 items-center justify-center overflow-hidden rounded-lg bg-[#f5c84c] text-sm font-black">{file.startsWith("data:") || file.startsWith("blob:") ? <Image src={file} alt="Preview" fill unoptimized className="object-cover" /> : file}<button type="button" onClick={() => setThumbnail(file)} className="absolute bottom-2 left-2 rounded-full bg-white px-2 py-1 text-xs text-[#416148] shadow">Use as thumbnail</button><button type="button" onClick={() => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="absolute right-2 top-2 rounded-full bg-white px-2 py-1 text-xs text-[#b66a59] shadow">Remove</button></div>)}</div><label className="mt-4 flex cursor-pointer items-center gap-2 text-sm font-black text-[#416148]"><Icon name="upload" size={16} /> {video ? "Replace product video" : "Upload product video"}<input type="file" onChange={handleVideo} className="sr-only" /></label>{video && <div className="mt-4 max-w-xs overflow-hidden rounded-lg border border-[#dfe6dd]"><video src={video} controls className="h-48 w-full object-cover" /></div>}</section>
       </div>
       <div className="mt-6 flex justify-end"><button type="submit" className="rounded-lg bg-[#416148] px-6 py-3 text-sm font-black text-white hover:bg-[#34543b]">Save product</button></div>
     </form>
@@ -413,20 +480,10 @@ function ReviewsManagement({ reviews, onUpdate, homepageReview, onSaveHomepageRe
     }));
   }
 
-  async function uploadFile(file: File, kind: "image" | "video") {
-    const body = new FormData();
-    body.append("file", file);
-    body.append("kind", kind);
-    const response = await fetch("/api/upload", { method: "POST", body });
-    const result = await response.json().catch(() => ({ error: "Upload failed." }));
-    if (!response.ok) throw new Error(result.error ?? "Upload failed.");
-    return String(result.url);
-  }
-
   function readUpload(event: ChangeEvent<HTMLInputElement>, field: "imageSrc" | "videoSrc") {
     const file = event.target.files?.[0];
     if (!file) return;
-    void uploadFile(file, field === "videoSrc" ? "video" : "image")
+    void uploadMediaFile(file, field === "videoSrc" ? "video" : "image")
       .then((url) => setHomepageForm((current) => ({ ...current, [field]: url })))
       .catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed."));
   }
