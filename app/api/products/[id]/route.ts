@@ -8,6 +8,20 @@ import {
 
 export const runtime = "nodejs";
 
+function productUpdateErrorMessage(error: unknown) {
+  const message = error instanceof Error ? error.message : "";
+
+  if (message.includes("Record to update not found")) {
+    return "Product not found.";
+  }
+
+  if (message.includes("readonly database") || message.includes("unable to open database file")) {
+    return "The database is not writable on Vercel. Please connect a hosted database before saving products.";
+  }
+
+  return "Product could not be updated.";
+}
+
 export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -94,9 +108,8 @@ export async function PUT(
 
     return Response.json(dbProductToAdminProduct(product));
   } catch (error) {
-    const message = error instanceof Error && error.message.includes("Record to update not found")
-      ? "Product not found."
-      : "Product could not be updated.";
+    console.error("Product update failed:", error);
+    const message = productUpdateErrorMessage(error);
     return Response.json({ error: message }, { status: message === "Product not found." ? 404 : 400 });
   }
 }

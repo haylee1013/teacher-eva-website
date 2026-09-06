@@ -8,6 +8,20 @@ import {
 
 export const runtime = "nodejs";
 
+function productWriteErrorMessage(error: unknown, action: "created" | "updated") {
+  const message = error instanceof Error ? error.message : "";
+
+  if (message.includes("readonly database") || message.includes("unable to open database file")) {
+    return "The database is not writable on Vercel. Please connect a hosted database before saving products.";
+  }
+
+  if (message.includes("Unique constraint")) {
+    return "A saved product field already exists. Please check the product code and try again.";
+  }
+
+  return `Product could not be ${action}.`;
+}
+
 export async function GET() {
   const products = await prisma.product.findMany({
     include: productInclude,
@@ -70,9 +84,7 @@ export async function POST(request: Request) {
 
     return Response.json(dbProductToAdminProduct(product), { status: 201 });
   } catch (error) {
-    const message = error instanceof Error && error.message.includes("Unique constraint")
-      ? "A saved product field already exists. Please check the product code and try again."
-      : "Product could not be created.";
-    return Response.json({ error: message }, { status: 400 });
+    console.error("Product create failed:", error);
+    return Response.json({ error: productWriteErrorMessage(error, "created") }, { status: 400 });
   }
 }
