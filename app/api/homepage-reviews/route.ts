@@ -2,35 +2,33 @@ import { prisma } from "../../lib/db";
 import {
   dbReviewsToConfig,
   normalizeHomepageReviewConfig,
-} from "../../lib/store";
+} from "../../lib/homepageReviews";
+import { createLocalReviewStore, isLocalReviewStorageEnabled } from "../../lib/localReviewStore";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  const reviews = await prisma.homepageReview.findMany({
-    orderBy: { createdAt: "asc" },
+  const reviews = isLocalReviewStorageEnabled() ? await createLocalReviewStore().read() : await prisma.homepageReview.findMany({
+    orderBy: [{ position: "asc" }, { id: "asc" }],
   });
 
-  return Response.json(dbReviewsToConfig(reviews));
+  return Response.json(dbReviewsToConfig(reviews), { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const rows = normalizeHomepageReviewConfig(await request.json());
-  const invalid = rows.find((row) => !row.name || !row.quote);
-
-  if (invalid) {
-    return Response.json({ error: "Reviewer name and quote are required." }, { status: 400 });
+  let rows: ReturnType<typeof normalizeHomepageReviewConfig>;
+  try {
+    rows = normalizeHomepageReviewConfig(await request.json());
+  } catch (error) {
+    return Response.json({ error: error instanceof SyntaxError ? "Invalid JSON." : error instanceof Error ? error.message : "Invalid review slides." }, { status: 400 });
   }
 
-  await prisma.$transaction(async (tx) => {
+  const reviews = isLocalReviewStorageEnabled() ? await createLocalReviewStore().write(rows) : await prisma.$transaction(async (tx) => {
     await tx.homepageReview.deleteMany();
     for (const row of rows) {
       await tx.homepageReview.create({ data: row });
     }
-  });
-
-  const reviews = await prisma.homepageReview.findMany({
-    orderBy: { createdAt: "asc" },
+    return tx.homepageReview.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] });
   });
 
   return Response.json(dbReviewsToConfig(reviews), { status: 201 });

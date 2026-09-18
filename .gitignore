@@ -36,6 +36,7 @@ next-dev*.log
 !.env.example
 
 # local database and uploads
+.data/
 prisma/dev.db
 prisma/dev.db-journal
 public/uploads/*

@@ -1,6 +1,5 @@
 import type { Product } from "../data/products";
 import type { AdminStoredProduct } from "../data/adminProducts";
-import type { HomepageReviewConfig } from "../data/homepageReview";
 
 type ProductWithRelations = {
   id: string;
@@ -33,18 +32,6 @@ type ProductWithRelations = {
     src: string;
     position: number;
   }[];
-};
-
-type HomepageReviewRow = {
-  id: string;
-  name: string;
-  rating: number;
-  quote: string;
-  visible: boolean;
-  image: string | null;
-  video: string | null;
-  ctaLink: string | null;
-  productName: string | null;
 };
 
 export const productInclude = {
@@ -177,36 +164,4 @@ export function validateProductInput(input: ReturnType<typeof normalizeProductIn
   if (!input.code) return "Product code is required.";
   if (Number.isNaN(input.price) || input.price < 0) return "Product price must be zero or more.";
   return null;
-}
-
-export function dbReviewsToConfig(rows: HomepageReviewRow[]): HomepageReviewConfig {
-  const first = rows[0];
-
-  return {
-    reviews: rows.map((review) => ({
-      id: review.id,
-      name: review.name,
-      rating: review.rating,
-      quote: review.quote,
-      visible: review.visible,
-    })),
-    imageSrc: first?.image ?? "",
-    videoSrc: first?.video ?? "",
-    productName: first?.productName ?? "",
-    productHref: first?.ctaLink ?? "/products/chinese-literacy-sticker-cards",
-  };
-}
-
-export function normalizeHomepageReviewConfig(input: HomepageReviewConfig) {
-  return input.reviews.map((review, index) => ({
-    id: review.id || `homepage-review-${index}`,
-    name: review.name.trim(),
-    rating: Math.max(1, Math.min(5, Number(review.rating || 5))),
-    quote: review.quote.trim(),
-    visible: Boolean(review.visible),
-    image: input.imageSrc || null,
-    video: input.videoSrc || null,
-    ctaLink: input.productHref || null,
-    productName: input.productName || null,
-  }));
 }

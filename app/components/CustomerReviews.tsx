@@ -1,247 +1,90 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  defaultHomepageReview,
-  type HomepageReviewConfig,
-} from "../data/homepageReview";
-
-type FeaturedProduct = {
-  productImage: {
-    alt: string;
-  };
-  productVideo: {
-    label: string;
-  };
-};
-
-const featuredProduct: FeaturedProduct = {
-  productImage: {
-    alt: "Teacher Eva learning materials arranged for a child-friendly lesson",
-  },
-  productVideo: {
-    label: "",
-  },
-};
-
-const intervalDuration = 5000;
-const fadeDuration = 220;
+import styles from "./CustomerReviews.module.css";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { defaultHomepageReview, maxHomepageReviews, type HomepageReviewConfig } from "../data/homepageReview";
 
 export function CustomerReviews() {
   const [config, setConfig] = useState<HomepageReviewConfig>(defaultHomepageReview);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isFading, setIsFading] = useState(false);
-  const [isReviewHovered, setIsReviewHovered] = useState(false);
-  const fadeTimeoutRef = useRef<number | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const reviews = useMemo(() => config.reviews.filter((review) => review.visible), [config.reviews]);
-  const activeReview = reviews[Math.min(activeIndex, Math.max(reviews.length - 1, 0))];
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [touching, setTouching] = useState(false);
+  const [interactionVersion, setInteractionVersion] = useState(0);
+  const pointerInteraction = useRef(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const reviews = config.reviews.filter((review) => review.name.trim() && review.imageSrc).slice(0, maxHomepageReviews);
+  const count = reviews.length;
+  const active = Math.min(activeIndex, Math.max(0, count - 1));
+  const autoplayStopped = paused;
 
   useEffect(() => {
-    queueMicrotask(async () => {
-      try {
-        const response = await fetch("/api/homepage-reviews");
-        if (response.ok) setConfig(await response.json() as HomepageReviewConfig);
-      } catch {
-        // Keep this section empty when database data is unavailable.
-      }
-    });
+    const controller = new AbortController();
+    fetch("/api/homepage-reviews", { signal: controller.signal, cache: "no-store" })
+      .then(async (response) => { if (response.ok) setConfig(await response.json()); })
+      .catch(() => { /* Leave the section hidden if reviews are unavailable. */ });
+    return () => controller.abort();
   }, []);
 
-  const showReview = useCallback(
-    (nextIndex: number) => {
-      if (nextIndex === activeIndex || fadeTimeoutRef.current !== null) {
-        return;
-      }
-
-      setIsFading(true);
-      fadeTimeoutRef.current = window.setTimeout(() => {
-        setActiveIndex(nextIndex);
-        setIsFading(false);
-        fadeTimeoutRef.current = null;
-      }, fadeDuration);
-    },
-    [activeIndex],
-  );
-
-  const showPreviousReview = useCallback(() => {
-    showReview(activeIndex === 0 ? reviews.length - 1 : activeIndex - 1);
-  }, [activeIndex, reviews.length, showReview]);
-
-  const showNextReview = useCallback(() => {
-    showReview((activeIndex + 1) % reviews.length);
-  }, [activeIndex, reviews.length, showReview]);
+  const advance = useCallback((direction: number) => {
+    if (count > 1) setActiveIndex((current) => (current + direction + count) % count);
+  }, [count]);
 
   useEffect(() => {
-    if (isReviewHovered) {
-      return;
-    }
+    if (count < 2 || autoplayStopped || hovered || focused || touching) return;
+    const timer = window.setInterval(() => advance(1), 3000);
+    return () => window.clearInterval(timer);
+  }, [count, autoplayStopped, hovered, focused, touching, advance, activeIndex, interactionVersion]);
 
-    const interval = window.setInterval(() => {
-      showNextReview();
-    }, intervalDuration);
-
-    return () => window.clearInterval(interval);
-  }, [isReviewHovered, showNextReview]);
-
-  useEffect(() => {
-    return () => {
-      if (fadeTimeoutRef.current !== null) {
-        window.clearTimeout(fadeTimeoutRef.current);
-      }
-    };
-  }, []);
-
-  if (reviews.length === 0) return null;
+  if (!count) return null;
 
   return (
-    <section
-      id="customer-reviews"
-      className="bg-[#FFF0A6] px-5 py-10 text-[#5A2E0E] sm:px-8 sm:py-12 lg:px-10"
-      aria-labelledby="customer-reviews-heading"
-    >
-      <div className="mx-auto max-w-[1180px]">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2
-            id="customer-reviews-heading"
-            className="text-3xl font-black leading-tight sm:text-[2.35rem]"
-          >
-            Customer Reviews
-          </h2>
-          <p className="mt-2 text-base font-semibold leading-7 text-[#5A2E0E]/80">
-            Real notes from families using one featured Teacher Eva learning pack.
-          </p>
-        </div>
-
-        <div className="mt-7 rounded-[1.5rem] border border-[#F2C94C] bg-[#FFF9E8] p-6 shadow-[0_16px_36px_rgba(90,46,14,0.09)] sm:p-8 lg:p-10">
-          <div className="grid items-center justify-center gap-7 md:grid-cols-[minmax(0,300px)_minmax(0,211px)] lg:grid-cols-[minmax(0,1.25fr)_300px_211px] lg:gap-8">
-            <article className="flex w-full flex-col items-center justify-start px-2 sm:px-5 md:col-span-2 lg:col-span-1">
-              <div
-                className="group w-full overflow-hidden rounded-[1.15rem] border border-[#F2C94C]/45 bg-white/70 text-left shadow-[0_10px_24px_rgba(90,46,14,0.07)]"
-                onMouseEnter={() => setIsReviewHovered(true)}
-                onMouseLeave={() => setIsReviewHovered(false)}
-              >
-                <div className="relative px-10 py-6 sm:px-12 sm:py-7">
-                  <button
-                    type="button"
-                    className="absolute left-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[#5A2E0E] opacity-100 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] md:opacity-45 md:group-hover:opacity-100"
-                    aria-label="Show previous review"
-                    onClick={showPreviousReview}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="h-6 w-6 fill-none stroke-current stroke-[2.5]"
-                    >
-                      <path d="m15 18-6-6 6-6" />
-                    </svg>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="absolute right-2 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center text-[#5A2E0E] opacity-100 transition-opacity hover:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] md:opacity-45 md:group-hover:opacity-100"
-                    aria-label="Show next review"
-                    onClick={showNextReview}
-                  >
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      className="h-6 w-6 fill-none stroke-current stroke-[2.5]"
-                    >
-                      <path d="m9 6 6 6-6 6" />
-                    </svg>
-                  </button>
-
-                  <div
-                    className={`transition-opacity duration-200 ease-out ${
-                      isFading ? "opacity-0" : "opacity-100"
-                    }`}
-                  >
-                    <div
-                      className="flex gap-1 text-[#F2BC22]"
-                      aria-label={`${activeReview.rating} out of 5 stars`}
-                    >
-                      {Array.from({ length: activeReview.rating }).map((_, starIndex) => (
-                        <svg
-                          key={starIndex}
-                          aria-hidden="true"
-                          viewBox="0 0 24 24"
-                          className="h-5 w-5 fill-current"
-                        >
-                          <path d="m12 2.4 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4Z" />
-                        </svg>
-                      ))}
-                    </div>
-                    <p className="mt-4 max-w-xl text-lg font-black leading-snug sm:text-xl">
-                      &ldquo;{activeReview.quote}&rdquo;
-                    </p>
-                    <p className="mt-5 text-base font-black sm:text-lg">
-                      {activeReview.name}
-                    </p>
-                  </div>
+    <section id="customer-reviews" aria-labelledby="customer-reviews-heading" className={styles.section}>
+      <div className={styles.container}>
+        <h2 id="customer-reviews-heading" className="text-center font-[family-name:var(--font-fredoka)] text-2xl font-black tracking-tight sm:text-[2.35rem]">Customer Reviews</h2>
+        <div role="region" aria-roledescription="carousel" aria-label="Customer review pictures"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setHovered(true); }} onPointerLeave={() => { setHovered(false); setTouching(false); pointerInteraction.current = false; }}
+          onPointerDownCapture={() => { pointerInteraction.current = true; setFocused(false); setTouching(true); }}
+          onPointerUpCapture={() => { pointerInteraction.current = false; setTouching(false); }}
+          onPointerCancelCapture={() => { pointerInteraction.current = false; setTouching(false); }}
+          onClickCapture={() => setInteractionVersion((current) => current + 1)}
+          onFocusCapture={() => { if (!pointerInteraction.current) setFocused(true); }} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+          onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); advance(event.key === "ArrowLeft" ? -1 : 1); } }}
+          className={styles.carousel}>
+          <div className={`${styles.frame} touch-pan-y`} onTouchStart={(event) => { touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }; setTouching(true); }} onTouchCancel={() => { touchStart.current = null; setTouching(false); }} onTouchEnd={(event) => {
+            if (touchStart.current !== null) {
+              const distance = touchStart.current.x - event.changedTouches[0].clientX;
+              const verticalDistance = touchStart.current.y - event.changedTouches[0].clientY;
+              if (Math.abs(distance) > 45 && Math.abs(distance) > Math.abs(verticalDistance)) advance(distance > 0 ? 1 : -1);
+            }
+            touchStart.current = null;
+            setTouching(false);
+          }}>
+            <div className={styles.track} style={{ transform: `translateX(-${active * 100}%)` }}>
+              {reviews.map((review, index) => <figure key={review.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`} aria-hidden={index !== active} className={styles.slide}>
+                <div className={styles.picture}>
+                  <Image src={review.imageSrc} alt={`Customer review shared by ${review.name}`} fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1148px) calc(100vw - 48px), 1100px" unoptimized className="z-[1] object-contain" />
                 </div>
-
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-t border-[#5A2E0E]/10 px-6 py-4">
-                  <p className="text-center text-sm font-black text-[#5A2E0E]/80 sm:text-left sm:text-base">
-                    {config.productName}
-                  </p>
-                  <a
-                    href={config.productHref}
-                    className="inline-flex min-h-10 min-w-[132px] shrink-0 items-center justify-center whitespace-nowrap rounded-xl bg-[#F2BC22] px-4 py-2.5 text-sm font-black leading-none text-[#5A2E0E] shadow-[0_4px_0_rgba(90,46,14,0.16)] transition-transform hover:-translate-y-0.5 hover:bg-[#F6D15B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
-                    aria-label={`View product details for ${config.productName}`}
-                  >
-                    View Product
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <div className="flex items-center justify-center md:justify-self-end lg:justify-self-auto">
-              <div className="relative aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-[1.15rem] border-2 border-[#F2C94C] bg-[#FFF9E8]/75">
-              {config.imageSrc ? (
-                <Image
-                  src={config.imageSrc}
-                  alt={featuredProduct.productImage.alt}
-                  fill
-                  sizes="(min-width: 1024px) 300px, 80vw"
-                  unoptimized
-                  className="object-contain"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-6 text-center">
-                  <span className="sr-only">Product picture area</span>
-                </div>
-              )}
-              </div>
+                <figcaption title={review.name} className={styles.caption}>{review.name}</figcaption>
+              </figure>)}
             </div>
-
-            <div className="flex items-center justify-center md:justify-self-start lg:justify-self-auto">
-              <div className="relative aspect-[9/16] w-full max-w-[211px] overflow-hidden rounded-[1.15rem] border-2 border-[#F2C94C] bg-[#FFF9E8]/75">
-              {config.videoSrc ? (
-                <video
-                  ref={videoRef}
-                  className="h-full w-full object-cover"
-                  autoPlay
-                  controls
-                  loop
-                  muted
-                  playsInline
-                  preload="auto"
-                  poster={config.imageSrc || undefined}
-                  aria-label={featuredProduct.productVideo.label || "Product video"}
-                >
-                  <source src={config.videoSrc} />
-                  <track kind="captions" />
-                </video>
-              ) : (
-                <div className="flex h-full w-full items-center justify-center p-5 text-center">
-                  <span className="sr-only">Product video area</span>
-                </div>
-              )}
-              </div>
-            </div>
+            {count > 1 && <div className={styles.imageControls}>
+              <button type="button" aria-label="Show previous review" onClick={() => advance(-1)} className={`${styles.arrow} ${styles.previous}`}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" /></svg></button>
+              <button type="button" aria-label="Show next review" onClick={() => advance(1)} className={`${styles.arrow} ${styles.next}`}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 5 7 7-7 7" /></svg></button>
+            </div>}
           </div>
+          {count > 1 && <div className={styles.navigation}>
+            <div className={styles.dots} aria-label="Choose a review">
+              {reviews.map((review, index) => <button key={review.id} type="button" aria-label={`Show review ${index + 1} by ${review.name}`} aria-current={index === active ? "true" : undefined} onClick={() => setActiveIndex(index)} className={styles.dot}><span className={`h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none ${index === active ? "w-4 bg-[#D88F78]" : "w-1.5 bg-[#D8C9AB]"}`} /></button>)}
+            </div>
+            <button type="button" onClick={() => setPaused((current) => !current)} className={styles.playback}>
+              <span className="sr-only">{autoplayStopped ? "Play slideshow" : "Pause slideshow"}</span>
+              <svg aria-hidden="true" viewBox="0 0 20 20" className="h-3.5 w-3.5 fill-current">{autoplayStopped ? <path d="M6 3.5 16 10 6 16.5Z" /> : <><rect x="5" y="4" width="3" height="12" rx="1" /><rect x="12" y="4" width="3" height="12" rx="1" /></>}</svg>
+            </button>
+          </div>}
+
         </div>
       </div>
     </section>

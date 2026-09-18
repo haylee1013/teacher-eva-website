@@ -4,11 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { defaultHomepageReview, type HomepageReviewConfig } from "../data/homepageReview";
+import { ReviewSliderManagement } from "./ReviewSliderManagement";
 import { type AdminProductOption } from "../data/adminProducts";
 
 type Section = "dashboard" | "products" | "homepage" | "media" | "reviews" | "orders" | "settings";
 type StockStatus = "in-stock" | "sold-out";
-type ReviewStatus = "Pending" | "Approved" | "Hidden";
 
 type AdminProduct = {
   id: string;
@@ -29,17 +29,6 @@ type AdminProduct = {
   thumbnail?: string;
   video: string;
   featuredPosition?: number | null;
-};
-
-type Review = {
-  id: string;
-  name: string;
-  product: string;
-  option: string;
-  rating: number;
-  text: string;
-  date: string;
-  status: ReviewStatus;
 };
 
 type Order = {
@@ -64,7 +53,6 @@ type CloudinarySignature = {
 };
 
 const initialProducts: AdminProduct[] = [];
-const initialReviews: Review[] = [];
 const initialOrders: Order[] = [];
 
 const navItems: { id: Section; label: string; icon: string }[] = [
@@ -157,7 +145,6 @@ function formatPrice(value: number) { return `RM ${value.toFixed(2)}`; }
 export default function AdminPage() {
   const [activeSection, setActiveSection] = useState<Section>("dashboard");
   const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
-  const [reviews, setReviews] = useState(initialReviews);
   const [orders, setOrders] = useState(initialOrders);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All categories");
@@ -166,6 +153,8 @@ export default function AdminPage() {
   const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
   const [notice, setNotice] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [reviewsError, setReviewsError] = useState("");
   const [homepageReview, setHomepageReview] = useState<HomepageReviewConfig>(defaultHomepageReview);
 
   useEffect(() => {
@@ -179,16 +168,21 @@ export default function AdminPage() {
     });
   }, []);
 
-  useEffect(() => {
-    queueMicrotask(async () => {
-      try {
-        const response = await fetch("/api/homepage-reviews");
-        if (response.ok) setHomepageReview(await response.json() as HomepageReviewConfig);
-      } catch {
-        showNotice("Homepage reviews could not be loaded from the database.");
-      }
-    });
-  }, []);
+  async function loadHomepageReviews() {
+    setReviewsLoading(true);
+    setReviewsError("");
+    try {
+      const response = await fetch("/api/homepage-reviews", { cache: "no-store" });
+      if (!response.ok) throw new Error("Reviews could not be loaded. Please try again.");
+      setHomepageReview(await response.json() as HomepageReviewConfig);
+    } catch {
+      setReviewsError("Reviews could not be loaded. Please try again.");
+    } finally {
+      setReviewsLoading(false);
+    }
+  }
+
+  useEffect(() => { queueMicrotask(() => void loadHomepageReviews()); }, []);
 
   const inStock = products.filter((product) => product.stockStatus === "in-stock").length;
   const filteredProducts = products.filter((product) =>
@@ -279,23 +273,14 @@ export default function AdminPage() {
   }
 
   async function saveHomepageReview(config: HomepageReviewConfig) {
-    try {
-      const response = await fetch("/api/homepage-reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
-      });
-      if (!response.ok) throw new Error();
-      setHomepageReview(await response.json() as HomepageReviewConfig);
-      showNotice("Homepage review section saved to the database.");
-    } catch {
-      showNotice("Homepage review section could not be saved.");
-    }
-  }
-
-  function updateReview(id: string, action: ReviewStatus | "Delete") {
-    setReviews((current) => action === "Delete" ? current.filter((review) => review.id !== id) : current.map((review) => review.id === id ? { ...review, status: action } : review));
-    showNotice(action === "Delete" ? "Review deleted." : `Review ${action.toLowerCase()}.`);
+    const response = await fetch("/api/homepage-reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(config),
+    });
+    const result = await response.json().catch(() => ({ error: "Reviews could not be saved. Please try again." }));
+    if (!response.ok) throw new Error(result.error || "Reviews could not be saved. Please try again.");
+    setHomepageReview(result as HomepageReviewConfig);
   }
 
   function updateOrder(id: string, status: Order["status"]) {
@@ -316,7 +301,7 @@ export default function AdminPage() {
         </div>
         <nav className="mt-12 space-y-1" aria-label="Admin navigation">
           <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.15em] text-[#a0aaa2]">Workspace</p>
-          {navItems.map((item) => <button key={item.id} onClick={() => selectSection(item.id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold transition-colors ${activeSection === item.id ? "bg-[#e9f1e5] text-[#416148]" : "text-[#718078] hover:bg-[#f4f6f2] hover:text-[#26352f]"}`}><Icon name={item.icon} size={17} />{item.label}{item.id === "reviews" && reviews.some((review) => review.status === "Pending") && <span className="ml-auto h-2 w-2 rounded-full bg-[#ec8069]" />}</button>)}
+          {navItems.map((item) => <button key={item.id} onClick={() => selectSection(item.id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold transition-colors ${activeSection === item.id ? "bg-[#e9f1e5] text-[#416148]" : "text-[#718078] hover:bg-[#f4f6f2] hover:text-[#26352f]"}`}><Icon name={item.icon} size={17} />{item.label}</button>)}
         </nav>
         <div className="absolute bottom-6 left-5 right-5 space-y-3 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link><button type="button" onClick={logoutAdmin} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-[#b66a59] hover:bg-[#f9e8df]">Log out <Icon name="arrow" size={16} /></button></div>
       </aside>
@@ -327,7 +312,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-3"><span className="hidden text-sm font-bold text-[#718078] sm:block">Teacher Eva</span><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9e6cf] text-sm font-black text-[#416148]">TE</span></div>
         </header>
         <div className="mx-auto max-w-[1440px] p-5 sm:p-8">
-            {editingProduct ? <ProductForm product={editingProduct} categories={categories} onAddCategory={addCategory} onRemoveCategory={removeCategory} onCancel={() => setEditingProduct(null)} onSave={saveProduct} onMedia={() => selectSection("media")} /> : activeSection === "dashboard" ? <Dashboard products={products} inStock={inStock} orders={orders} reviews={reviews} onSection={selectSection} /> : activeSection === "products" ? <ProductManagement products={filteredProducts} categories={categories} search={search} category={category} stockFilter={stockFilter} setSearch={setSearch} setCategory={setCategory} setStockFilter={setStockFilter} onAdd={() => setEditingProduct({ id: `prod-${Date.now()}`, code: "", name: "", category: categories[0] ?? "Learning Materials", price: 0, stockStatus: "in-stock", suitableAge: "", language: "English", shortDescription: "", description: "", options: [], includedItems: [], included: "", media: [], video: "" })} onEdit={setEditingProduct} onDelete={deleteProduct} /> : activeSection === "homepage" ? <HomepageProductsManagement products={products} onSave={saveFeaturedProducts} /> : activeSection === "media" ? <MediaManagement products={products} onEdit={setEditingProduct} /> : activeSection === "reviews" ? <ReviewsManagement reviews={reviews} onUpdate={updateReview} homepageReview={homepageReview} onSaveHomepageReview={saveHomepageReview} /> : activeSection === "orders" ? <OrdersManagement orders={orders} onUpdate={updateOrder} /> : <SettingsManagement />}
+            {editingProduct ? <ProductForm product={editingProduct} categories={categories} onAddCategory={addCategory} onRemoveCategory={removeCategory} onCancel={() => setEditingProduct(null)} onSave={saveProduct} onMedia={() => selectSection("media")} /> : activeSection === "dashboard" ? <Dashboard products={products} inStock={inStock} orders={orders} reviewCount={homepageReview.reviews.length} onSection={selectSection} /> : activeSection === "products" ? <ProductManagement products={filteredProducts} categories={categories} search={search} category={category} stockFilter={stockFilter} setSearch={setSearch} setCategory={setCategory} setStockFilter={setStockFilter} onAdd={() => setEditingProduct({ id: `prod-${Date.now()}`, code: "", name: "", category: categories[0] ?? "Learning Materials", price: 0, stockStatus: "in-stock", suitableAge: "", language: "English", shortDescription: "", description: "", options: [], includedItems: [], included: "", media: [], video: "" })} onEdit={setEditingProduct} onDelete={deleteProduct} /> : activeSection === "homepage" ? <HomepageProductsManagement products={products} onSave={saveFeaturedProducts} /> : activeSection === "media" ? <MediaManagement products={products} onEdit={setEditingProduct} /> : activeSection === "reviews" ? <ReviewSliderManagement config={homepageReview} loading={reviewsLoading} loadError={reviewsError} onReload={loadHomepageReviews} onSave={saveHomepageReview} uploadImage={(file) => uploadMediaFile(file, "image")} /> : activeSection === "orders" ? <OrdersManagement orders={orders} onUpdate={updateOrder} /> : <SettingsManagement />}
         </div>
       </div>
     </main>
@@ -338,12 +323,12 @@ function StatCard({ label, value, icon, tone }: { label: string; value: number; 
   return <div className="rounded-xl border border-[#e1e8df] bg-white p-5"><div className={`mb-5 flex h-9 w-9 items-center justify-center rounded-lg ${tone}`}><Icon name={icon} size={17} /></div><p className="text-sm font-bold text-[#718078]">{label}</p><p className="mt-1 text-3xl font-black tracking-tight text-[#26352f]">{value}</p></div>;
 }
 
-function Dashboard({ products, inStock, orders, reviews, onSection }: { products: AdminProduct[]; inStock: number; orders: Order[]; reviews: Review[]; onSection: (section: Section) => void }) {
+function Dashboard({ products, inStock, orders, reviewCount, onSection }: { products: AdminProduct[]; inStock: number; orders: Order[]; reviewCount: number; onSection: (section: Section) => void }) {
   const recent = products.slice(0, 4);
-  return <div><div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-bold text-[#78917d]">A quick look at your store</p><h2 className="mt-1 text-3xl font-black tracking-tight">Good morning, Teacher Eva.</h2></div><button onClick={() => onSection("products")} className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#416148] px-4 py-2.5 text-sm font-black text-white hover:bg-[#34543b]"><Icon name="plus" size={16} /> Add product</button></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Total products" value={products.length} icon="box" tone="bg-[#e9f1e5] text-[#416148]" /><StatCard label="In stock" value={inStock} icon="check" tone="bg-[#e7f3ef] text-[#378067]" /><StatCard label="Sold out" value={products.length - inStock} icon="box" tone="bg-[#f9e8df] text-[#bc725f]" /><StatCard label="Cart / order enquiries" value={orders.length} icon="receipt" tone="bg-[#fff1cc] text-[#bd8620]" /></div><div className="mt-8 grid gap-6 xl:grid-cols-[1.4fr_0.8fr]"><section className="rounded-xl border border-[#e1e8df] bg-white"><div className="flex items-center justify-between border-b border-[#edf0eb] p-5"><div><h3 className="font-black">Products overview</h3><p className="mt-1 text-xs font-bold text-[#829087]">Your latest catalogue items</p></div><button onClick={() => onSection("products")} className="text-xs font-black text-[#416148] hover:underline">View all</button></div><div className="divide-y divide-[#edf0eb]">{recent.map((product) => <div key={product.id} className="flex items-center gap-4 px-5 py-4"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#f5c84c] text-sm font-black text-[#63501b]">{product.name.slice(0, 1)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black">{product.name}</p><p className="mt-1 text-xs font-bold text-[#829087]">{product.code} &middot; {formatPrice(product.price)}</p></div><StatusPill status={product.stockStatus === "in-stock" ? "In Stock" : "Sold Out"} /></div>)}</div></section><section className="rounded-xl border border-[#e1e8df] bg-white p-5"><div className="flex items-start justify-between"><div><h3 className="font-black">Needs attention</h3><p className="mt-1 text-xs font-bold text-[#829087]">Small tasks to keep things moving</p></div><Icon name="star" size={18} /></div><div className="mt-6 space-y-3"><button onClick={() => onSection("reviews")} className="flex w-full items-center justify-between rounded-lg bg-[#fff7e3] p-4 text-left hover:bg-[#fff1cc]"><span><strong className="block text-sm font-black">Pending reviews</strong><small className="mt-1 block font-bold text-[#829087]">{reviews.filter((review) => review.status === "Pending").length} waiting for approval</small></span><Icon name="arrow" size={16} /></button><button onClick={() => onSection("orders")} className="flex w-full items-center justify-between rounded-lg bg-[#eaf2e7] p-4 text-left hover:bg-[#dcebd8]"><span><strong className="block text-sm font-black">New enquiries</strong><small className="mt-1 block font-bold text-[#829087]">{orders.filter((order) => order.status === "New").length} ready to review</small></span><Icon name="arrow" size={16} /></button></div></section></div></div>;
+  return <div><div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-bold text-[#78917d]">A quick look at your store</p><h2 className="mt-1 text-3xl font-black tracking-tight">Good morning, Teacher Eva.</h2></div><button onClick={() => onSection("products")} className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#416148] px-4 py-2.5 text-sm font-black text-white hover:bg-[#34543b]"><Icon name="plus" size={16} /> Add product</button></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><StatCard label="Total products" value={products.length} icon="box" tone="bg-[#e9f1e5] text-[#416148]" /><StatCard label="In stock" value={inStock} icon="check" tone="bg-[#e7f3ef] text-[#378067]" /><StatCard label="Sold out" value={products.length - inStock} icon="box" tone="bg-[#f9e8df] text-[#bc725f]" /><StatCard label="Cart / order enquiries" value={orders.length} icon="receipt" tone="bg-[#fff1cc] text-[#bd8620]" /></div><div className="mt-8 grid gap-6 xl:grid-cols-[1.4fr_0.8fr]"><section className="rounded-xl border border-[#e1e8df] bg-white"><div className="flex items-center justify-between border-b border-[#edf0eb] p-5"><div><h3 className="font-black">Products overview</h3><p className="mt-1 text-xs font-bold text-[#829087]">Your latest catalogue items</p></div><button onClick={() => onSection("products")} className="text-xs font-black text-[#416148] hover:underline">View all</button></div><div className="divide-y divide-[#edf0eb]">{recent.map((product) => <div key={product.id} className="flex items-center gap-4 px-5 py-4"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#f5c84c] text-sm font-black text-[#63501b]">{product.name.slice(0, 1)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black">{product.name}</p><p className="mt-1 text-xs font-bold text-[#829087]">{product.code} &middot; {formatPrice(product.price)}</p></div><StatusPill status={product.stockStatus === "in-stock" ? "In Stock" : "Sold Out"} /></div>)}</div></section><section className="rounded-xl border border-[#e1e8df] bg-white p-5"><div className="flex items-start justify-between"><div><h3 className="font-black">Needs attention</h3><p className="mt-1 text-xs font-bold text-[#829087]">Small tasks to keep things moving</p></div><Icon name="star" size={18} /></div><div className="mt-6 space-y-3"><button onClick={() => onSection("reviews")} className="flex w-full items-center justify-between rounded-lg bg-[#fff7e3] p-4 text-left hover:bg-[#fff1cc]"><span><strong className="block text-sm font-black">Review slider</strong><small className="mt-1 block font-bold text-[#829087]">{reviewCount}/10 review slides</small></span><Icon name="arrow" size={16} /></button><button onClick={() => onSection("orders")} className="flex w-full items-center justify-between rounded-lg bg-[#eaf2e7] p-4 text-left hover:bg-[#dcebd8]"><span><strong className="block text-sm font-black">New enquiries</strong><small className="mt-1 block font-bold text-[#829087]">{orders.filter((order) => order.status === "New").length} ready to review</small></span><Icon name="arrow" size={16} /></button></div></section></div></div>;
 }
 
-function StatusPill({ status }: { status: string }) { const positive = status === "In Stock" || status === "Approved" || status === "Completed"; return <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${positive ? "bg-[#e5f2e5] text-[#4e8055]" : status === "Pending" || status === "New" ? "bg-[#fff1cc] text-[#a47316]" : "bg-[#f9e8df] text-[#b66a59]"}`}>{status}</span>; }
+function StatusPill({ status }: { status: string }) { const positive = status === "In Stock" || status === "Completed"; return <span className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ${positive ? "bg-[#e5f2e5] text-[#4e8055]" : status === "New" ? "bg-[#fff1cc] text-[#a47316]" : "bg-[#f9e8df] text-[#b66a59]"}`}>{status}</span>; }
 
 function ProductManagement({ products, categories, search, category, stockFilter, setSearch, setCategory, setStockFilter, onAdd, onEdit, onDelete }: { products: AdminProduct[]; categories: string[]; search: string; category: string; stockFilter: string; setSearch: (value: string) => void; setCategory: (value: string) => void; setStockFilter: (value: string) => void; onAdd: () => void; onEdit: (product: AdminProduct) => void; onDelete: (id: string) => void }) {
   return <div><div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-bold text-[#78917d]">Catalogue and inventory</p><h2 className="mt-1 text-3xl font-black tracking-tight">Products</h2></div><button onClick={onAdd} className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#416148] px-4 py-2.5 text-sm font-black text-white hover:bg-[#34543b]"><Icon name="plus" size={16} /> Add product</button></div><div className="mb-4 flex flex-col gap-3 md:flex-row"><label className="relative flex-1"><span className="sr-only">Search products</span><Icon name="search" size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by product name or code" className="h-11 w-full rounded-lg border border-[#dfe6dd] bg-white pl-10 pr-4 text-sm font-semibold outline-none focus:border-[#78917d]" /></label><select value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 rounded-lg border border-[#dfe6dd] bg-white px-3 text-sm font-bold outline-none"><option>All categories</option>{categories.map((item) => <option key={item}>{item}</option>)}</select><select value={stockFilter} onChange={(event) => setStockFilter(event.target.value)} className="h-11 rounded-lg border border-[#dfe6dd] bg-white px-3 text-sm font-bold outline-none"><option>All stock</option><option>In Stock</option><option>Sold Out</option></select></div><div className="overflow-hidden rounded-xl border border-[#e1e8df] bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left"><thead className="bg-[#fafbf9] text-[11px] font-black uppercase tracking-[0.12em] text-[#829087]"><tr><th className="px-5 py-3">Product</th><th className="px-4 py-3">Code</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Stock</th><th className="px-4 py-3">Age</th><th className="px-4 py-3">Language</th><th className="px-5 py-3 text-right">Actions</th></tr></thead><tbody className="divide-y divide-[#edf0eb]">{products.map((product) => <tr key={product.id} className="hover:bg-[#fcfdfb]"><td className="px-5 py-4"><div className="flex max-w-[290px] items-center gap-3"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#f5c84c] text-lg font-black text-[#63501b]">{product.name.slice(0, 1)}</div><div className="min-w-0"><p className="truncate text-sm font-black">{product.name}</p><p className="mt-1 truncate text-xs font-semibold text-[#829087]">{product.category}</p></div></div></td><td className="px-4 py-4 font-mono text-xs font-bold text-[#718078]">{product.code}</td><td className="px-4 py-4 text-sm font-black">{formatPrice(product.price)}</td><td className="px-4 py-4"><StatusPill status={product.stockStatus === "in-stock" ? "In Stock" : "Sold Out"} /></td><td className="px-4 py-4 text-xs font-bold text-[#718078]">{product.suitableAge.replace("Suitable for children aged ", "")}</td><td className="px-4 py-4 text-xs font-bold text-[#718078]">{product.language}</td><td className="px-5 py-4 text-right"><button onClick={() => onEdit(product)} className="mr-3 text-xs font-black text-[#416148] hover:underline">Edit</button><button onClick={() => onDelete(product.id)} className="text-xs font-black text-[#b66a59] hover:underline">Delete</button></td></tr>)}</tbody></table></div>{products.length === 0 && <p className="p-10 text-center text-sm font-bold text-[#829087]">No products match those filters.</p>}</div></div>;
@@ -435,66 +420,6 @@ function HomepageProductsManagement({ products, onSave }: { products: AdminProdu
 
 
 function MediaManagement({ products, onEdit }: { products: AdminProduct[]; onEdit: (product: AdminProduct) => void }) { return <div><div className="mb-7"><p className="text-sm font-bold text-[#78917d]">Product images and video</p><h2 className="mt-1 text-3xl font-black tracking-tight">Media library</h2></div><div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{products.map((product) => <article key={product.id} className="rounded-xl border border-[#e1e8df] bg-white p-4"><div className="flex aspect-[4/3] items-center justify-center rounded-lg bg-[#f5c84c] text-5xl font-black text-[#63501b]">{product.name.slice(0, 1)}</div><div className="mt-4 flex items-start justify-between gap-3"><div><h3 className="text-sm font-black">{product.name}</h3><p className="mt-1 text-xs font-bold text-[#829087]">{product.media.length} gallery {product.media.length === 1 ? "image" : "images"}</p></div><button onClick={() => onEdit(product)} className="text-xs font-black text-[#416148] hover:underline">Edit media</button></div></article>)}</div></div>; }
-
-function ReviewsManagement({ reviews, onUpdate, homepageReview, onSaveHomepageReview }: { reviews: Review[]; onUpdate: (id: string, action: ReviewStatus | "Delete") => void; homepageReview: HomepageReviewConfig; onSaveHomepageReview: (config: HomepageReviewConfig) => void }) {
-  const [homepageForm, setHomepageForm] = useState(homepageReview);
-
-  useEffect(() => {
-    queueMicrotask(() => setHomepageForm(homepageReview));
-  }, [homepageReview]);
-
-  function updateHomepageReview(id: string, field: "name" | "quote" | "rating" | "visible", value: string | number | boolean) {
-    setHomepageForm((current) => ({
-      ...current,
-      reviews: current.reviews.map((review) => review.id === id ? { ...review, [field]: value } : review),
-    }));
-  }
-
-  function readUpload(event: ChangeEvent<HTMLInputElement>, field: "imageSrc" | "videoSrc") {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    void uploadMediaFile(file, field === "videoSrc" ? "video" : "image")
-      .then((url) => setHomepageForm((current) => ({ ...current, [field]: url })))
-      .catch((error) => window.alert(error instanceof Error ? error.message : "Upload failed."));
-  }
-
-  return <div>
-    <div className="mb-7"><p className="text-sm font-bold text-[#78917d]">Customer feedback</p><h2 className="mt-1 text-3xl font-black tracking-tight">Reviews</h2></div>
-    <section className="mb-8 rounded-xl border border-[#e1e8df] bg-white p-5 sm:p-7">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end"><div><p className="text-sm font-bold text-[#78917d]">Homepage content</p><h3 className="mt-1 text-xl font-black">Homepage review section</h3><p className="mt-1 text-xs font-bold text-[#829087]">Choose which reviews appear and add the picture and video shown beside them.</p></div><button type="button" onClick={() => onSaveHomepageReview(homepageForm)} className="rounded-lg bg-[#416148] px-4 py-2.5 text-sm font-black text-white hover:bg-[#34543b]">Save homepage section</button></div>
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">{homepageForm.reviews.map((review) => <article key={review.id} className={`rounded-lg border p-4 ${review.visible ? "border-[#bfcdbd] bg-[#fafcf9]" : "border-[#e1e8df] bg-[#fafafa] opacity-70"}`}><label className="flex items-center gap-2 text-sm font-black"><input type="checkbox" checked={review.visible} onChange={(event) => updateHomepageReview(review.id, "visible", event.target.checked)} /> Show on homepage</label><div className="mt-4 grid gap-3"><Field label="Reviewer name" value={review.name} onChange={(value) => updateHomepageReview(review.id, "name", value)} placeholder="Reviewer name" /><label className="grid gap-2 text-sm font-black">Rating<select value={review.rating} onChange={(event) => updateHomepageReview(review.id, "rating", Number(event.target.value))} className="h-11 rounded-lg border border-[#dfe6dd] bg-white px-3 font-semibold outline-none focus:border-[#78917d]"><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label><TextArea label="Review text" value={review.quote} onChange={(value) => updateHomepageReview(review.id, "quote", value)} /></div></article>)}</div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2"><Field label="Product name for button" value={homepageForm.productName} onChange={(value) => setHomepageForm((current) => ({ ...current, productName: value }))} placeholder="Product name" /><Field label="Product link" value={homepageForm.productHref} onChange={(value) => setHomepageForm((current) => ({ ...current, productHref: value }))} placeholder="/products/product-slug" /></div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="space-y-3">
-          <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#bfcdbd] bg-[#fafcf9] text-center text-xs font-black text-[#718078] hover:bg-[#f2f7ef]">
-            <Icon name="upload" />
-            <span>{homepageForm.imageSrc ? "Replace homepage picture" : "Upload homepage picture"}</span>
-            <input type="file" accept="image/*,.heic,.heif" onChange={(event) => readUpload(event, "imageSrc")} className="sr-only" />
-          </label>
-          {homepageForm.imageSrc && (
-            <div className="relative h-52 overflow-hidden rounded-xl border border-[#dfe6dd] bg-[#f5c84c]">
-              <Image src={homepageForm.imageSrc} alt="Homepage review picture preview" fill unoptimized className="object-contain p-3" />
-            </div>
-          )}
-        </div>
-        <div className="space-y-3">
-          <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-[#bfcdbd] bg-[#fafcf9] text-center text-xs font-black text-[#718078] hover:bg-[#f2f7ef]">
-            <Icon name="upload" />
-            <span>{homepageForm.videoSrc ? "Replace homepage video" : "Upload homepage video"}</span>
-            <input type="file" onChange={(event) => readUpload(event, "videoSrc")} className="sr-only" />
-          </label>
-          {homepageForm.videoSrc && (
-            <div className="overflow-hidden rounded-xl border border-[#dfe6dd] bg-[#f5c84c]">
-              <video src={homepageForm.videoSrc} controls className="h-52 w-full object-contain" />
-            </div>
-          )}
-        </div>
-      </div>
-      {(homepageForm.imageSrc || homepageForm.videoSrc) && <div className="mt-4 flex flex-wrap gap-3"><button type="button" onClick={() => setHomepageForm((current) => ({ ...current, imageSrc: "" }))} className="text-xs font-black text-[#b66a59] hover:underline">Remove picture</button><button type="button" onClick={() => setHomepageForm((current) => ({ ...current, videoSrc: "" }))} className="text-xs font-black text-[#b66a59] hover:underline">Remove video</button></div>}
-    </section>
-    <div className="space-y-4">{reviews.map((review) => <article key={review.id} className="rounded-xl border border-[#e1e8df] bg-white p-5"><div className="flex flex-col justify-between gap-4 sm:flex-row"><div><div className="flex items-center gap-3"><h3 className="font-black">{review.name}</h3><StatusPill status={review.status} /></div><p className="mt-1 text-xs font-bold text-[#829087]">{review.product} &middot; {review.option} &middot; {review.date}</p><p className="mt-3 text-sm font-semibold leading-6 text-[#53645b]">{review.text}</p><p className="mt-3 text-sm font-black text-[#d59c27]">{"★".repeat(review.rating)}<span className="text-[#dfe6dd]">{"★".repeat(5 - review.rating)}</span></p></div><div className="flex shrink-0 items-start gap-3 sm:flex-col sm:items-end">{review.status !== "Approved" && <button onClick={() => onUpdate(review.id, "Approved")} className="text-xs font-black text-[#416148] hover:underline">Approve</button>}{review.status !== "Hidden" && <button onClick={() => onUpdate(review.id, "Hidden")} className="text-xs font-black text-[#a47316] hover:underline">Hide</button>}<button onClick={() => onUpdate(review.id, "Delete")} className="text-xs font-black text-[#b66a59] hover:underline">Delete</button></div></div></article>)}</div>
-  </div>;
-}
 
 function OrdersManagement({ orders, onUpdate }: { orders: Order[]; onUpdate: (id: string, status: Order["status"]) => void }) { return <div><div className="mb-7"><p className="text-sm font-bold text-[#78917d]">Cart and WhatsApp enquiries</p><h2 className="mt-1 text-3xl font-black tracking-tight">Orders</h2></div><div className="overflow-hidden rounded-xl border border-[#e1e8df] bg-white"><div className="overflow-x-auto"><table className="w-full min-w-[900px] text-left"><thead className="bg-[#fafbf9] text-[11px] font-black uppercase tracking-[0.12em] text-[#829087]"><tr><th className="px-5 py-3">Enquiry</th><th className="px-4 py-3">Customer</th><th className="px-4 py-3">Items</th><th className="px-4 py-3">Payment</th><th className="px-4 py-3">Total</th><th className="px-5 py-3">Status</th></tr></thead><tbody className="divide-y divide-[#edf0eb]">{orders.map((order) => <tr key={order.id}><td className="px-5 py-4"><p className="text-sm font-black">{order.id}</p><p className="mt-1 text-xs font-bold text-[#829087]">{order.address}</p></td><td className="px-4 py-4"><p className="text-sm font-black">{order.customer}</p><p className="mt-1 text-xs font-bold text-[#829087]">{order.phone}</p></td><td className="max-w-[220px] px-4 py-4 text-xs font-bold text-[#718078]">{order.items}</td><td className="px-4 py-4 text-xs font-bold text-[#718078]">{order.payment}</td><td className="px-4 py-4 text-sm font-black">{formatPrice(order.total)}</td><td className="px-5 py-4"><select value={order.status} onChange={(event) => onUpdate(order.id, event.target.value as Order["status"])} className="rounded-full border-0 bg-[#e5f2e5] px-2.5 py-1 text-[11px] font-black text-[#4e8055] outline-none"><option>New</option><option>Confirmed</option><option>Completed</option></select></td></tr>)}</tbody></table></div></div></div>; }
 

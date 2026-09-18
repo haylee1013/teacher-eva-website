@@ -53,13 +53,8 @@ model ProductMedia {
 model HomepageReview {
   id          String   @id
   name        String
-  rating      Int
-  quote       String
-  visible     Boolean  @default(true)
-  image       String?
-  video       String?
-  ctaLink     String?
-  productName String?
+  image       String
+  position    Int      @default(0)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
