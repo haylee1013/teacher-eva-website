@@ -35,7 +35,8 @@ export function FeaturedProducts() {
   return (
     <section
       id="products"
-      className="bg-[#FFF7D6] px-5 py-16 text-[#5A2E0E] sm:px-8 sm:py-20 lg:px-10"
+      className="px-5 py-16 text-[#5A2E0E] sm:px-8 sm:py-20 lg:px-10"
+      style={{ background: "linear-gradient(180deg, #FFF0A6 0%, #FFF7D6 18%, #FFF7D6 82%, #FFF0A6 100%)" }}
       aria-labelledby="featured-products-heading"
     >
       <div className="mx-auto max-w-7xl">
