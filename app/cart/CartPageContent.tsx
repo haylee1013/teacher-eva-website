@@ -151,7 +151,6 @@ export function CartPageContent() {
                       >
                         <option>Online transfer</option>
                         <option>Touch &apos;n Go eWallet</option>
-                        <option>Cash on delivery</option>
                         <option>Confirm with Eva</option>
                       </select>
                     </label>

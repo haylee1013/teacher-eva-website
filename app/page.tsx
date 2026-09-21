@@ -11,8 +11,8 @@ export default function Home() {
       <Navbar />
       <Hero />
       <FeaturedProducts />
-      <CustomerReviews />
       <WhatsAppHelp />
+      <CustomerReviews />
       <Footer />
     </main>
   );

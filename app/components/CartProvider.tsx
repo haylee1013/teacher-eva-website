@@ -40,37 +40,40 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 const cartStorageKey = "teacher-eva-cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    if (typeof window === "undefined") {
-      return [];
-    }
-
-    const savedCart = window.localStorage.getItem(cartStorageKey);
-
-    if (!savedCart) {
-      return [];
-    }
-
-    try {
-      const parsedItems = JSON.parse(savedCart) as CartItem[];
-
-      if (Array.isArray(parsedItems)) {
-        return parsedItems.map((item) => ({
-            ...item,
-            cartId: item.cartId ?? item.id,
-        }));
-      }
-    } catch {
-      window.localStorage.removeItem(cartStorageKey);
-    }
-
-    return [];
-  });
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [storageLoaded, setStorageLoaded] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
-    window.localStorage.setItem(cartStorageKey, JSON.stringify(items));
-  }, [items]);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const savedCart = window.localStorage.getItem(cartStorageKey);
+        const parsedItems: unknown = savedCart ? JSON.parse(savedCart) : [];
+        if (Array.isArray(parsedItems)) {
+          setItems(parsedItems.filter((item) => item && typeof item === "object").map((item) => ({
+            ...item,
+            cartId: item.cartId ?? item.id,
+          })));
+        }
+      } catch {
+        // The cart still works when browser storage is unavailable or invalid.
+      }
+      setStorageLoaded(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    // Do not overwrite the saved cart with the empty hydration state.
+    if (!storageLoaded) return;
+    try {
+      window.localStorage.setItem(cartStorageKey, JSON.stringify(items));
+    } catch {
+      // Storage may be disabled or full; keep the current cart in memory.
+    }
+  }, [items, storageLoaded]);
 
   const addItem = useCallback(
     (product: Product, option?: { id: string; name: string; price: number }) => {
