@@ -5,8 +5,8 @@ export function WhatsAppHelp() {
   return (
     <section
       id="whatsapp-help"
-      className="px-5 pb-12 text-[#5A2E0E] sm:px-8 lg:px-10"
-      style={{ background: "linear-gradient(180deg, #FFF0A6 0%, #FFF7D6 55%, #FFF9E8 100%)" }}
+      className="px-5 pt-8 pb-24 text-[#5A2E0E] sm:px-8 sm:pt-10 lg:px-10"
+      style={{ background: "linear-gradient(180deg, #FFF0A6 0%, #FFF0A6 calc(100% - 64px), #FFF9E8 100%)" }}
       aria-labelledby="whatsapp-help-heading"
     >
       <div className="mx-auto max-w-[1180px]">
