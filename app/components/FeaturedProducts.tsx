@@ -36,7 +36,6 @@ export function FeaturedProducts() {
     <section
       id="products"
       className="px-5 pt-16 pb-6 text-[#5A2E0E] sm:px-8 sm:pt-20 sm:pb-8 lg:px-10"
-      style={{ background: "#FFF0A6" }}
       aria-labelledby="featured-products-heading"
     >
       <div className="mx-auto max-w-7xl">

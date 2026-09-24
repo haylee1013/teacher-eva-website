@@ -102,15 +102,17 @@ export function Footer() {
                   WhatsApp
                 </a>
               </li>
-              <li className="mx-auto flex w-fit max-w-full items-start gap-2">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="mt-0.5 h-4 w-4 shrink-0 fill-current text-[#C9CE6A]"
-                >
-                  <path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v7h4v-7h3.2l.8-4h-4V9c0-.7.3-1 1-1Z" />
-                </svg>
-                <span className="max-w-[13rem] text-center">Facebook: Teacher Eva / Comma&amp;Ink Official</span>
+              <li className="text-center">
+                <span className="inline-flex max-w-full items-start gap-1.5 text-left">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    className="mt-0.5 h-4 w-4 shrink-0 fill-current text-[#C9CE6A]"
+                  >
+                    <path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v7h4v-7h3.2l.8-4h-4V9c0-.7.3-1 1-1Z" />
+                  </svg>
+                  <span className="max-w-[11rem] text-center">Facebook: Teacher Eva / Comma&amp;Ink Official</span>
+                </span>
               </li>
               <li className="mx-auto flex w-fit max-w-full items-center gap-2">
                 <span
