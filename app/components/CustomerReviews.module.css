@@ -16,7 +16,7 @@
 }
 .track { display: flex; transition: transform 500ms ease-in-out; }
 .slide { display: flex; flex-direction: column; flex: 0 0 100%; min-width: 0; margin: 0; }
-.picture { position: relative; width: 100%; aspect-ratio: 4 / 3; flex-shrink: 0; background: #faf3e3; }
+.picture { position: relative; width: 100%; aspect-ratio: var(--review-aspect, 4 / 3); flex-shrink: 0; background: #faf3e3; }
 .caption {
   display: grid;
   place-items: center;
@@ -31,7 +31,7 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.imageControls { position: absolute; inset: 0 0 auto; aspect-ratio: 4 / 3; pointer-events: none; }
+.imageControls { position: absolute; inset: 0 0 auto; aspect-ratio: var(--review-aspect, 4 / 3); pointer-events: none; }
 .arrow {
   position: absolute;
   top: 50%;
@@ -58,12 +58,8 @@
 .dots { display: flex; flex-wrap: wrap; justify-content: center; }
 .dot { display: grid; place-items: center; width: 28px; height: 36px; border-radius: 20px; cursor: pointer; }
 .playback { position: absolute; right: 0; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #eadfc8; border-radius: 50%; background: #fffefa; color: #5a2e0e; cursor: pointer; transition: background-color 180ms; }
-@media (max-width: 767px) {
-  .frame { max-width: 320px; margin-inline: auto; }
-}
 @media (min-width: 768px) {
   .section { padding: 24px 24px 48px; }
-  .picture, .imageControls { aspect-ratio: 2 / 1; }
   .caption { font-size: 20px; padding-block: 16px; }
   .previous { left: 16px; }
   .next { right: 16px; }

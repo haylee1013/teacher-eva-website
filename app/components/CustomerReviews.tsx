@@ -65,7 +65,10 @@ export function CustomerReviews() {
             <div className={styles.track} style={{ transform: `translateX(-${active * 100}%)` }}>
               {reviews.map((review, index) => <figure key={review.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${count}`} aria-hidden={index !== active} className={styles.slide}>
                 <div className={styles.picture}>
-                  <Image src={review.imageSrc} alt={`Customer review shared by ${review.name}`} fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1148px) calc(100vw - 48px), 1100px" unoptimized className="z-[1] object-contain" />
+                  <Image src={review.imageSrc} alt={`Customer review shared by ${review.name}`} fill sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1148px) calc(100vw - 48px), 1100px" unoptimized className="z-[1] object-contain" onLoad={(event) => {
+                    const image = event.currentTarget;
+                    image.parentElement?.style.setProperty("--review-aspect", `${image.naturalWidth} / ${image.naturalHeight}`);
+                  }} />
                 </div>
                 <figcaption title={review.name} className={styles.caption}>{review.name}</figcaption>
               </figure>)}
