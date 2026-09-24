@@ -5,13 +5,13 @@ export function WhatsAppHelp() {
   return (
     <section
       id="whatsapp-help"
-      className="px-5 pt-8 pb-24 text-[#5A2E0E] sm:px-8 sm:pt-10 lg:px-10"
-      style={{ background: "linear-gradient(180deg, #FFF0A6 0%, #FFF0A6 calc(100% - 64px), #FFF9E8 100%)" }}
+      className="px-5 pt-4 pb-12 text-[#5A2E0E] sm:px-8 lg:px-10"
+      style={{ background: "linear-gradient(180deg, #FFF0A6 0%, #FFF0A6 calc(100% - 32px), #FFF9E8 100%)" }}
       aria-labelledby="whatsapp-help-heading"
     >
       <div className="mx-auto max-w-[1180px]">
-        <div className="flex flex-col items-center justify-between gap-5 rounded-[1.35rem] border border-[#F6A11A]/55 bg-[#FFF9E8] px-6 py-5 text-center shadow-[0_12px_28px_rgba(90,46,14,0.08)] sm:px-8 md:flex-row md:text-left">
-          <div className="relative">
+        <div className="flex min-w-0 flex-col items-center justify-between gap-5 rounded-[1.35rem] border border-[#F6A11A]/55 bg-[#FFF9E8] px-4 py-5 text-center shadow-[0_12px_28px_rgba(90,46,14,0.08)] sm:px-8 md:flex-row md:text-left">
+          <div className="relative min-w-0">
             <span
               aria-hidden="true"
               className="absolute -left-4 -top-2 hidden h-3 w-3 rounded-full bg-[#F6A11A] sm:block"
@@ -31,7 +31,7 @@ export function WhatsAppHelp() {
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-base font-black text-white shadow-[0_4px_0_rgba(90,46,14,0.1)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
+            className="inline-flex min-h-12 max-w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-base font-black text-white shadow-[0_4px_0_rgba(90,46,14,0.1)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] sm:px-6"
             aria-label="Chat with Eva on WhatsApp"
           >
             <svg

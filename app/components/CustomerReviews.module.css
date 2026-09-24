@@ -1,11 +1,12 @@
 .section {
-  padding: 32px 16px;
+  padding: 16px 16px 32px;
   color: #5a2e0e;
   background: #fff9e8;
 }
-.container { max-width: 1100px; margin-inline: auto; }
+.container { width: 100%; max-width: 1100px; min-width: 0; margin-inline: auto; }
 .carousel { margin-top: 24px; }
 .frame {
+  width: 100%;
   position: relative;
   overflow: hidden;
   border: 1px solid #eadfc8;
@@ -58,7 +59,7 @@
 .dot { display: grid; place-items: center; width: 28px; height: 36px; border-radius: 20px; cursor: pointer; }
 .playback { position: absolute; right: 0; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #eadfc8; border-radius: 50%; background: #fffefa; color: #5a2e0e; cursor: pointer; transition: background-color 180ms; }
 @media (min-width: 768px) {
-  .section { padding: 48px 24px; }
+  .section { padding: 24px 24px 48px; }
   .picture, .imageControls { aspect-ratio: 2 / 1; }
   .caption { font-size: 20px; padding-block: 16px; }
   .previous { left: 16px; }

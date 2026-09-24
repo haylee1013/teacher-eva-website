@@ -87,7 +87,7 @@ function ContactCard({
       href={href}
       target={href.startsWith("http") ? "_blank" : undefined}
       rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-      className="group relative overflow-hidden rounded-[1.35rem] border border-[#F6A11A]/35 bg-[#FFF9E8] p-6 shadow-[0_14px_30px_rgba(121,91,24,0.08)] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6A11A]"
+      className="group relative min-w-0 overflow-hidden rounded-[1.35rem] border border-[#F6A11A]/35 bg-[#FFF9E8] p-5 shadow-[0_14px_30px_rgba(121,91,24,0.08)] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6A11A] sm:p-6"
     >
       <span
         aria-hidden="true"
@@ -125,7 +125,7 @@ export default function ContactPage() {
     <main className="min-h-screen overflow-x-hidden bg-[#FFF9E8] text-[#5B4214]">
       <Navbar />
 
-      <section className="relative overflow-hidden px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+      <section className="relative min-w-0 overflow-hidden px-4 py-12 sm:px-8 sm:py-20 lg:px-10">
         <div
           aria-hidden="true"
           className="absolute inset-0"
@@ -138,8 +138,8 @@ export default function ContactPage() {
         <BeeDot className="right-[6%] top-24 rotate-12 max-md:hidden" />
         <BeeDot className="bottom-16 left-[11%] rotate-6 max-lg:hidden" />
         <BeeDot className="bottom-20 right-[12%] rotate-[-10deg] max-lg:hidden" />
-        <div className="relative mx-auto max-w-5xl text-center">
-          <h1 className="mx-auto max-w-4xl font-[family-name:var(--font-fredoka)] text-[3.2rem] font-black leading-[1.02] text-[#5B4214] drop-shadow-[0_5px_0_rgba(246,161,26,0.09)] sm:text-[4.8rem]">
+        <div className="relative mx-auto min-w-0 max-w-5xl text-center">
+          <h1 className="mx-auto max-w-4xl break-words font-[family-name:var(--font-fredoka)] text-[2.35rem] font-black leading-[1.02] text-[#5B4214] drop-shadow-[0_5px_0_rgba(246,161,26,0.09)] sm:text-[4.8rem]">
             Need Help Choosing Learning Materials?
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg font-semibold leading-8 text-[#5B4214]/76 sm:text-xl">
@@ -165,8 +165,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-[#FFF0A6] via-[#FFF0A6] to-[#FFF2B8] px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-gradient-to-b from-[#FFF0A6] via-[#FFF0A6] to-[#FFF2B8] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
+        <div className="mx-auto min-w-0 max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-[family-name:var(--font-fredoka)] text-4xl font-black leading-tight text-[#5B4214] sm:text-5xl">
               Contact Information
@@ -176,7 +176,7 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+          <div className="mt-8 grid min-w-0 gap-5 lg:grid-cols-3">
             {contactCards.map((card) => (
               <ContactCard key={card.label} {...card} />
             ))}
@@ -184,8 +184,8 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="bg-gradient-to-b from-[#FFF2B8] via-[#FFF5CA] via-70% to-[#FFF9E8] px-5 py-14 sm:px-8 sm:py-16 lg:px-10">
-        <div className="mx-auto max-w-7xl">
+      <section className="bg-gradient-to-b from-[#FFF2B8] via-[#FFF5CA] via-70% to-[#FFF9E8] px-4 py-12 sm:px-8 sm:py-16 lg:px-10">
+        <div className="mx-auto min-w-0 max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <h2 className="font-[family-name:var(--font-fredoka)] text-4xl font-black leading-tight text-[#5B4214] sm:text-5xl">
               Social Media
@@ -195,14 +195,14 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-8 lg:gap-15">
+          <div className="mt-8 flex min-w-0 flex-wrap justify-center gap-6 lg:gap-15">
             {socials.map((social) => (
               <a
                 key={social.label}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative w-full overflow-hidden rounded-[1.35rem] border border-[#F6A11A]/35 bg-[#FFF9E8] p-6 shadow-[0_14px_30px_rgba(121,91,24,0.08)] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6A11A] sm:w-[calc((100%-1.25rem)/2)] lg:w-[calc((100%-2.5rem)/3)]"
+                className="group relative min-w-0 w-full overflow-hidden rounded-[1.35rem] border border-[#F6A11A]/35 bg-[#FFF9E8] p-5 shadow-[0_14px_30px_rgba(121,91,24,0.08)] transition-transform hover:-translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F6A11A] sm:w-[calc((100%-1.25rem)/2)] sm:p-6 lg:w-[calc((100%-2.5rem)/3)]"
               >
                 <span
                   aria-hidden="true"
