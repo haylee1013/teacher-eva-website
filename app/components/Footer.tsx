@@ -103,7 +103,7 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex justify-center gap-2">
-                <span className="inline-flex max-w-full items-start gap-2">
+                <span className="mx-auto inline-flex w-fit max-w-full items-center gap-2">
                   <svg
                     aria-hidden="true"
                     viewBox="0 0 24 24"
@@ -115,7 +115,7 @@ export function Footer() {
                 </span>
               </li>
               <li className="flex justify-center gap-2">
-                <span className="inline-flex items-center gap-2">
+                <span className="mx-auto inline-flex w-fit items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-[#C9CE6A] text-[10px] font-black text-[#5A2E0E]"
