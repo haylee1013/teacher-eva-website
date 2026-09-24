@@ -289,9 +289,9 @@ export default function AdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f7f8f5] text-[#26352f]">
+    <main className="min-h-screen min-w-0 overflow-x-hidden bg-[#f7f8f5] text-[#26352f]">
       {notice && <div className="fixed right-5 top-5 z-50 rounded-lg bg-[#26352f] px-5 py-3 text-sm font-bold text-white shadow-xl" role="status">{notice}</div>}
-      <aside className={`fixed inset-y-0 left-0 z-40 w-64 border-r border-[#dfe6dd] bg-white px-5 py-6 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 w-[min(16rem,calc(100vw-1rem))] border-r border-[#dfe6dd] bg-white px-5 py-6 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center justify-between px-2">
           <Link href="/" className="flex items-center gap-3" aria-label="Back to Teacher Eva store">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f5c84c] text-lg font-black text-[#26352f]">E</span>
@@ -306,12 +306,12 @@ export default function AdminPage() {
         <div className="absolute bottom-6 left-5 right-5 space-y-3 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link><button type="button" onClick={logoutAdmin} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-[#b66a59] hover:bg-[#f9e8df]">Log out <Icon name="arrow" size={16} /></button></div>
       </aside>
 
-      <div className="lg:pl-64">
+      <div className="min-w-0 lg:pl-64">
         <header className="sticky top-0 z-30 flex h-[73px] items-center justify-between border-b border-[#dfe6dd] bg-[#f7f8f5]/95 px-5 backdrop-blur sm:px-8">
           <button className="text-[#26352f] lg:hidden" onClick={() => setMobileNavOpen(true)} aria-label="Open navigation"><Icon name="menu" /></button>
           <div className="flex items-center gap-3"><span className="hidden text-sm font-bold text-[#718078] sm:block">Teacher Eva</span><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#d9e6cf] text-sm font-black text-[#416148]">TE</span></div>
         </header>
-        <div className="mx-auto max-w-[1440px] p-5 sm:p-8">
+        <div className="mx-auto min-w-0 max-w-[1440px] p-4 sm:p-8">
             {editingProduct ? <ProductForm product={editingProduct} categories={categories} onAddCategory={addCategory} onRemoveCategory={removeCategory} onCancel={() => setEditingProduct(null)} onSave={saveProduct} onMedia={() => selectSection("media")} /> : activeSection === "dashboard" ? <Dashboard products={products} inStock={inStock} orders={orders} reviewCount={homepageReview.reviews.length} onSection={selectSection} /> : activeSection === "products" ? <ProductManagement products={filteredProducts} categories={categories} search={search} category={category} stockFilter={stockFilter} setSearch={setSearch} setCategory={setCategory} setStockFilter={setStockFilter} onAdd={() => setEditingProduct({ id: `prod-${Date.now()}`, code: "", name: "", category: categories[0] ?? "Learning Materials", price: 0, stockStatus: "in-stock", suitableAge: "", language: "English", shortDescription: "", description: "", options: [], includedItems: [], included: "", media: [], video: "" })} onEdit={setEditingProduct} onDelete={deleteProduct} /> : activeSection === "homepage" ? <HomepageProductsManagement products={products} onSave={saveFeaturedProducts} /> : activeSection === "media" ? <MediaManagement products={products} onEdit={setEditingProduct} /> : activeSection === "reviews" ? <ReviewSliderManagement config={homepageReview} loading={reviewsLoading} loadError={reviewsError} onReload={loadHomepageReviews} onSave={saveHomepageReview} uploadImage={(file) => uploadMediaFile(file, "image")} /> : activeSection === "orders" ? <OrdersManagement orders={orders} onUpdate={updateOrder} /> : <SettingsManagement />}
         </div>
       </div>
