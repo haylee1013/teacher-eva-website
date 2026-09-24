@@ -13,7 +13,7 @@ const currentYear = new Date().getFullYear();
 
 export function Footer() {
   return (
-    <footer className="bg-[#5A2E0E] px-5 py-8 text-[#FFF7D6] sm:px-8 lg:px-10">
+    <footer className="overflow-x-hidden bg-[#5A2E0E] px-5 py-8 text-[#FFF7D6] sm:px-8 lg:px-10">
       <div className="mx-auto max-w-[1180px]">
         <div className="grid gap-8 text-center md:grid-cols-[1.2fr_0.8fr_1fr]">
           <div className="flex flex-col items-center">
@@ -102,35 +102,31 @@ export function Footer() {
                   WhatsApp
                 </a>
               </li>
-              <li className="flex justify-center gap-2">
-                <span className="mx-auto inline-flex w-fit max-w-full items-center gap-2">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    className="mt-0.5 h-4 w-4 shrink-0 fill-current text-[#C9CE6A]"
-                  >
-                    <path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v7h4v-7h3.2l.8-4h-4V9c0-.7.3-1 1-1Z" />
-                  </svg>
-                  <span className="max-w-[15rem] text-center">Facebook: Teacher Eva / Comma&amp;Ink Official</span>
-                </span>
+              <li className="mx-auto flex w-fit max-w-full items-start gap-2">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="mt-0.5 h-4 w-4 shrink-0 fill-current text-[#C9CE6A]"
+                >
+                  <path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v7h4v-7h3.2l.8-4h-4V9c0-.7.3-1 1-1Z" />
+                </svg>
+                <span className="max-w-[13rem] text-center">Facebook: Teacher Eva / Comma&amp;Ink Official</span>
               </li>
-              <li className="flex justify-center gap-2">
-                <span className="mx-auto inline-flex w-fit items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-[#C9CE6A] text-[10px] font-black text-[#5A2E0E]"
-                  >
-                    R
-                  </span>
-                  <span className="text-center">Xiaohongshu: e_vava_</span>
+              <li className="mx-auto flex w-fit max-w-full items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-[#C9CE6A] text-[10px] font-black text-[#5A2E0E]"
+                >
+                  R
                 </span>
+                <span className="text-left">Xiaohongshu: e_vava_</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-8 flex flex-col items-center justify-between gap-3 pt-5 text-center text-sm font-semibold text-[#FFF7D6]/72 md:flex-row md:text-left">
-          <p>© {currentYear} Eva Learning Materials. All rights reserved.</p>
+          <p className="max-w-full break-words">© {currentYear} Eva Learning Materials. All rights reserved.</p>
           <Link
             href="/privacy"
             className="transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
