@@ -81,15 +81,16 @@ export function Hero() {
         </div>
 
         <div className="relative z-10 mx-auto w-full min-w-0 max-w-md lg:max-w-lg">
-          <div className="relative rotate-1 rounded-[1.75rem] border-4 border-white bg-[#FFE36E] p-2 shadow-[0_24px_60px_rgba(90,46,14,0.16)] sm:rounded-[2rem] sm:p-3">
-            <div className="relative flex aspect-[5/4] min-h-[260px] items-center justify-center overflow-hidden rounded-[1.25rem] border-2 border-dashed border-[#5A2E0E]/28 bg-[#FFF9E8] text-center sm:min-h-[340px] sm:rounded-[1.5rem]">
+          <div className="relative w-fit max-w-full rotate-1 rounded-[1.75rem] border-4 border-white bg-[#FFE36E] p-2 shadow-[0_24px_60px_rgba(90,46,14,0.16)] sm:rounded-[2rem] sm:p-3">
+            <div className="relative w-fit max-w-full overflow-hidden rounded-[1.25rem] border-2 border-dashed border-[#5A2E0E]/28 bg-[#FFF9E8] text-center sm:rounded-[1.5rem]">
               <Image
                 src={homepageHero}
                 alt="Teacher Eva learning materials"
-                fill
+                width={homepageHero.width}
+                height={homepageHero.height}
                 priority
                 sizes="(min-width: 1024px) 40vw, 90vw"
-                className="object-cover"
+                className="block h-auto max-w-full object-contain"
               />
             </div>
           </div>
