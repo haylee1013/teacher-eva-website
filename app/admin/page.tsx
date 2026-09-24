@@ -291,7 +291,7 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen min-w-0 overflow-x-hidden bg-[#f7f8f5] text-[#26352f]">
       {notice && <div className="fixed right-5 top-5 z-50 rounded-lg bg-[#26352f] px-5 py-3 text-sm font-bold text-white shadow-xl" role="status">{notice}</div>}
-      <aside className={`fixed inset-y-0 left-0 z-40 w-[min(16rem,calc(100vw-1rem))] border-r border-[#dfe6dd] bg-white px-5 py-6 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[min(16rem,calc(100vw-1rem))] flex-col overflow-hidden border-r border-[#dfe6dd] bg-white px-5 py-6 transition-transform lg:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
         <div className="flex items-center justify-between px-2">
           <Link href="/" className="flex items-center gap-3" aria-label="Back to Teacher Eva store">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f5c84c] text-lg font-black text-[#26352f]">E</span>
@@ -299,11 +299,11 @@ export default function AdminPage() {
           </Link>
           <button className="text-[#718078] lg:hidden" onClick={() => setMobileNavOpen(false)} aria-label="Close navigation"><Icon name="plus" /></button>
         </div>
-        <nav className="mt-12 space-y-1" aria-label="Admin navigation">
+        <nav className="mt-12 min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label="Admin navigation">
           <p className="mb-3 px-3 text-[10px] font-black uppercase tracking-[0.15em] text-[#a0aaa2]">Workspace</p>
           {navItems.map((item) => <button key={item.id} onClick={() => selectSection(item.id)} className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-bold transition-colors ${activeSection === item.id ? "bg-[#e9f1e5] text-[#416148]" : "text-[#718078] hover:bg-[#f4f6f2] hover:text-[#26352f]"}`}><Icon name={item.icon} size={17} />{item.label}</button>)}
         </nav>
-        <div className="absolute bottom-6 left-5 right-5 space-y-3 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link><button type="button" onClick={logoutAdmin} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-[#b66a59] hover:bg-[#f9e8df]">Log out <Icon name="arrow" size={16} /></button></div>
+        <div className="mt-5 shrink-0 space-y-3 border-t border-[#edf0eb] pt-5"><Link href="/" className="flex items-center justify-between px-3 text-sm font-bold text-[#718078] hover:text-[#26352f]">View store <Icon name="arrow" size={16} /></Link><button type="button" onClick={logoutAdmin} className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold text-[#b66a59] hover:bg-[#f9e8df]">Log out <Icon name="arrow" size={16} /></button></div>
       </aside>
 
       <div className="min-w-0 lg:pl-64">
