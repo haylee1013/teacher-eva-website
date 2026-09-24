@@ -54,10 +54,10 @@ export function Footer() {
           <div>
             <h2 className="text-base font-black text-[#F2BC22]">Connect</h2>
             <ul className="mt-4 space-y-3 text-sm font-bold text-[#FFF7D6]/84">
-              <li>
+              <li className="flex justify-center md:justify-start">
                 <a
                   href="mailto:homiesecret1188@gmail.com"
-                  className="inline-flex items-center justify-center gap-2 transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] md:justify-start"
+                  className="flex min-w-0 items-start gap-2 text-left transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
                 >
                   <svg
                     aria-hidden="true"
@@ -70,10 +70,10 @@ export function Footer() {
                   homiesecret1188@gmail.com
                 </a>
               </li>
-              <li>
+              <li className="flex justify-center md:justify-start">
                 <a
                   href="tel:+60187644117"
-                  className="inline-flex items-center justify-center gap-2 transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] md:justify-start"
+                  className="flex min-w-0 items-start gap-2 text-left transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
                 >
                   <svg
                     aria-hidden="true"
@@ -85,12 +85,12 @@ export function Footer() {
                   018-764 4117
                 </a>
               </li>
-              <li>
+              <li className="flex justify-center md:justify-start">
                 <a
                   href="https://wa.me/60187644117"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22] md:justify-start"
+                  className="flex min-w-0 items-start gap-2 text-left transition-colors hover:text-[#C9CE6A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2BC22]"
                 >
                   <svg
                     aria-hidden="true"
@@ -102,30 +102,30 @@ export function Footer() {
                   WhatsApp
                 </a>
               </li>
-              <li className="inline-flex items-center justify-center gap-2 md:justify-start">
+              <li className="flex justify-center md:justify-start">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
-                  className="h-4 w-4 fill-current text-[#C9CE6A]"
+                  className="mt-0.5 h-4 w-4 shrink-0 fill-current text-[#C9CE6A]"
                 >
                   <path d="M14 8h3V4h-3c-3.3 0-5 2-5 5v2H6v4h3v7h4v-7h3.2l.8-4h-4V9c0-.7.3-1 1-1Z" />
                 </svg>
-                Facebook: Teacher Eva / Comma&amp;Ink Official
+                <span className="max-w-[15rem] text-left">Facebook: Teacher Eva / Comma&amp;Ink Official</span>
               </li>
-              <li className="inline-flex items-center justify-center gap-2 md:justify-start">
+              <li className="flex justify-center gap-2 md:justify-start">
                 <span
                   aria-hidden="true"
-                  className="inline-flex h-4 w-4 items-center justify-center rounded-sm bg-[#C9CE6A] text-[10px] font-black text-[#5A2E0E]"
+                  className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm bg-[#C9CE6A] text-[10px] font-black text-[#5A2E0E]"
                 >
                   R
                 </span>
-                Xiaohongshu: e_vava_
+                <span className="text-left">Xiaohongshu: e_vava_</span>
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#FFF7D6]/18 pt-5 text-center text-sm font-semibold text-[#FFF7D6]/72 md:flex-row md:text-left">
+        <div className="mt-8 flex flex-col items-center justify-between gap-3 pt-5 text-center text-sm font-semibold text-[#FFF7D6]/72 md:flex-row md:text-left">
           <p>© {currentYear} Eva Learning Materials. All rights reserved.</p>
           <Link
             href="/privacy"
