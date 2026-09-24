@@ -55,12 +55,12 @@ export function Hero() {
       >
         {"\uD83D\uDC1D"}
       </span>
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:px-10 lg:py-13">
-        <div className="relative z-10 max-w-3xl">
-          <h1 className="max-w-4xl font-[family-name:var(--font-fredoka)] text-[2.45rem] font-black leading-[1.05] text-[#5A2E0E] drop-shadow-[0_6px_0_rgba(246,161,26,0.08)] sm:text-[3.5rem] lg:text-[4.45rem]">
+      <div className="mx-auto grid min-w-0 max-w-7xl items-center gap-10 px-4 py-12 sm:gap-12 sm:px-8 sm:py-20 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:px-10 lg:py-13">
+        <div className="relative z-10 min-w-0 max-w-3xl">
+          <h1 className="max-w-4xl break-words font-[family-name:var(--font-fredoka)] text-[2.35rem] font-black leading-[1.05] text-[#5A2E0E] drop-shadow-[0_6px_0_rgba(246,161,26,0.08)] sm:text-[3.5rem] lg:text-[4.45rem]">
             {heroContent.heading}
           </h1>
-          <p className="mt-6 max-w-2xl text-base font-semibold leading-8 text-[#5A2E0E]/85 sm:text-lg lg:text-xl">
+          <p className="mt-6 max-w-2xl break-words text-base font-semibold leading-8 text-[#5A2E0E]/85 sm:text-lg lg:text-xl">
             {heroContent.description}
           </p>
 
@@ -80,7 +80,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-md lg:max-w-lg">
+        <div className="relative z-10 mx-auto w-full min-w-0 max-w-md lg:max-w-lg">
           <div className="relative rotate-1 rounded-[1.75rem] border-4 border-white bg-[#FFE36E] p-2 shadow-[0_24px_60px_rgba(90,46,14,0.16)] sm:rounded-[2rem] sm:p-3">
             <div className="relative flex aspect-[5/4] min-h-[260px] items-center justify-center overflow-hidden rounded-[1.25rem] border-2 border-dashed border-[#5A2E0E]/28 bg-[#FFF9E8] text-center sm:min-h-[340px] sm:rounded-[1.5rem]">
               <Image

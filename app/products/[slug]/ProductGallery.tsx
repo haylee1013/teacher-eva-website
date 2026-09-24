@@ -52,7 +52,7 @@ export function ProductGallery({
   };
 
   return (
-    <div className="lg:sticky lg:top-32">
+    <div className="min-w-0 lg:sticky lg:top-32">
       <div className="relative flex aspect-[1.05/1] items-center justify-center overflow-hidden rounded-[1.5rem] bg-[#FFF9E8] p-6 text-center shadow-[0_14px_34px_rgba(90,46,14,0.1)] ring-1 ring-[#F2BC22]/35">
         {selectedItem.src ? (
           selectedItem.type === "image" ? (

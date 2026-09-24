@@ -22,15 +22,15 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-20 border-b border-[#5A2E0E]/10 bg-[#F3D35C]/95 backdrop-blur">
         <nav
-          className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-5 sm:px-8 lg:px-10"
+          className="mx-auto flex min-w-0 max-w-7xl items-center justify-between gap-2 px-3 py-4 sm:gap-5 sm:px-8 sm:py-5 lg:px-10"
           aria-label="Main navigation"
         >
         <Link
           href="/"
-          className="group inline-flex shrink-0 items-center gap-3 font-[family-name:var(--font-brand)] leading-none text-[#5A2E0E]"
+          className="group inline-flex min-w-0 shrink items-center gap-2 font-[family-name:var(--font-brand)] leading-none text-[#5A2E0E] sm:gap-3"
           aria-label="Teacher Eva Official Store home"
         >
-          <span className="relative flex h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[#FFF7D6] shadow-[4px_4px_0_#5A2E0E] transition-transform group-hover:-translate-y-0.5 sm:h-14 sm:w-14">
+          <span className="relative flex h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[#FFF7D6] shadow-[4px_4px_0_#5A2E0E] transition-transform group-hover:-translate-y-0.5 sm:h-14 sm:w-14">
             <Image
               src={logo}
               alt=""
@@ -39,7 +39,7 @@ export function Navbar() {
             />
           </span>
           <span className="flex flex-col">
-            <span className="text-2xl font-black drop-shadow-[2px_2px_0_#F2A17F] sm:text-3xl">
+            <span className="truncate text-xl font-black drop-shadow-[2px_2px_0_#F2A17F] sm:text-3xl">
               Teacher Eva
             </span>
             <span className="hidden text-xs font-black uppercase leading-tight text-[#5A2E0E]/75 sm:block">
@@ -81,7 +81,7 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={openCart}

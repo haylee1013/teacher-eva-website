@@ -76,14 +76,14 @@ export default function ProductDetailPage() {
             Back to Products
           </Link>
 
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
+          <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)] lg:gap-10">
             <ProductGallery
               productName={product.name}
               productImage={product.image}
               media={product.media}
             />
 
-            <div className="rounded-[1.5rem] bg-[#FFF9E8] p-6 shadow-[0_18px_45px_rgba(90,46,14,0.1)] ring-1 ring-[#F2BC22]/35 sm:p-8">
+            <div className="min-w-0 rounded-[1.5rem] bg-[#FFF9E8] p-5 shadow-[0_18px_45px_rgba(90,46,14,0.1)] ring-1 ring-[#F2BC22]/35 sm:p-8">
               <div className="flex items-center justify-between gap-4">
                 <p className="text-sm font-black uppercase text-[#5A2E0E]/60">
                   {product.code}
@@ -96,7 +96,7 @@ export default function ProductDetailPage() {
                   {isInStock ? "In Stock" : "Sold Out"}
                 </span>
               </div>
-              <h1 className="mt-3 max-w-3xl font-sans text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
+              <h1 className="mt-3 max-w-3xl break-words font-sans text-2xl font-extrabold leading-tight sm:text-3xl lg:text-4xl">
                 {product.name}
               </h1>
               <p className="mt-6 text-3xl font-black text-[#D86F00]">
@@ -118,7 +118,7 @@ export default function ProductDetailPage() {
                       {product.description.map((paragraph, index) => (
                         <p
                           key={`description-${index}`}
-                          className="text-base font-semibold leading-7 text-[#5A2E0E]/76"
+                          className="break-words text-base font-semibold leading-7 text-[#5A2E0E]/76"
                         >
                           {paragraph}
                         </p>
